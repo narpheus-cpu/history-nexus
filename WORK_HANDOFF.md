@@ -10,7 +10,7 @@
 - 기존 등록 로컬 파일은 새 초기화 후 누락 배치 정보만 자동 보완. 중요도·강도 중립 3, 논지 centrality/is_core는 미평가 호환값 3/false 및 network_fallback으로 분리(네트워크 계산값은 별도 UI), 기존 category를 cluster로 사용, 부모는 []로 두어 임의 추론 금지. 한 원자적 스냅샷에서 이전 패치를 mind_layout_originals_v1에 보존한 뒤 저장. 실패 시 원본 유지, 파일명/활성/기존 history/rulers 유지. 이 보존본도 전체 백업에 포함되며 공개 전송하지 않음.
 - 생성용 [프롬프트+JSON] 지침·예제·색인에 필드/척도/방향성/근거/author_assessed와 미확정 처리 추가. 실제 네트워크 계산값을 저자의 중심성으로 쓰지 않도록 명시.
 - 검사 진행: 기존 check/import/files 통과(실제 새 병합 래퍼 포함). tests/mind-layout.mjs에서 중심/연결 단계·강도/배열 순서 안정/분야 중심/계층/144개 노드 겹침/부적합 필드/부모 순환/구버전 호환/마이그레이션 원본·다른 컬렉션·비활성 상태 보존/저장 실패 검사. 기존 개인 144개·215개 파일은 읽기 전용으로 전체 유효/좌표/개수/겹침 확인. 개인 JSON은 공개 저장소에 올리지 않음.
-- 최초 배치 커밋 2e52c83 및 HTTPS에서 실제 로컬 보완/144개·215개 유지, A/B/C·분야 선택, 새 샘플 다운로드·프롬프트 필드 확인. 축소 라벨 겹침/집중 화면의 먼 관계선 혼잡을 발견하여 화면 크기 고정 라벨 충돌 회피·실제 위치 안내선 및 먼 선 감쇠로 보정 중. PWA 캐시 history-nexus-v08-10. 남은 과제: 대형 그래프 레이아웃 비용, 출처별 평가 선택 편집, 고급 커뮤니티 계층/분야 배치의 유연한 공간 최적화, 실제 기기·다중 탭·장애 주입.
+- 최초 배치 커밋 2e52c83 및 HTTPS에서 실제 로컬 보완/144개·215개 유지, A/B/C·분야 선택, 새 샘플 다운로드·프롬프트 필드 확인. 축소 라벨 겹침/집중 화면의 먼 관계선 혼잡을 발견하여 화면 크기 고정 라벨 충돌 회피·실제 위치 안내선 및 먼 선 감쇠로 보정. a4dfd08(작업 46360608671 success), 작은 지도 전체 표시/거리 압축 3c354f4 추가. 7개 샘플에서 크기 차이/상위 제도 배치, 일반 클릭 상대 위치 유지 및 C 클릭 중심 변경, 통합 151개·221개 및 A/B 자동 전환, 390×844 모바일 조작·가로 넘침 없음 확인. 모바일 22개 분야 주석은 겹침 없는 격자 대체 검사 추가, 범례를 접힌 패널 위로 이동. PWA 캐시 history-nexus-v08-12. 남은 과제: 대형 그래프 레이아웃 비용, 출처별 평가 선택 편집, 고급 커뮤니티 계층/분야 배치의 유연한 공간 최적화, 실제 기기·다중 탭·장애 주입.
 
 ## 이전 개편 — 공통 메뉴·설정 탭·JSON 삭제·백업·지도자 연표 관리
 - 사용자 요청을 통합: 두 모드의 상단 메뉴를 동일 위치로 정리. 표시 데이터는 공통 `표시할 JSON 데이터` 드롭다운으로 선택하며 전체 함께 보기/온라인 전체/로컬 전체/개별 파일 포함. 기존 지도 내부 범위 select는 호환 로직용으로 유지하고 화면에서 숨김. 검색은 각 모드의 기존 기능을 공통 위치에서 제공, 연표 생성/설정 위치 고정.
@@ -79,7 +79,7 @@
 - data/database.json: schema_version 1, events/relations/sources (47/44/1). 지역 열거형 regionNames, fullRegionOrder. 사건 날짜는 date, start_year, end_year; 일부 기존 start_year 소수점은 배치용 값. 중요도 정수 1~5.
 - data/mindmap.json: schema_version 1, kind mindmap, concepts/relations. history_id/concept_id 선택. 관계 from/to/type/description.
 - data/rulers.json: 재위 구간별 id, name, group, dynasty, start, end, aliases/epithet/person_id/dynasty_parent 선택. 20개 샘플; 연표의 완전성이나 사실 검증을 보장하지 않음.
-- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-10. 앱 scope/id 유지.
+- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-12. 앱 scope/id 유지.
 - README.md: 실행과 배포, 이전 버전 변경사항. 이 문서가 최신 유지보수 기준.
 - tests/smoke.py: Chromium 직접 HTML 로딩과 모의 localStorage의 회귀 테스트. Python playwright 및 Chromium 필요. 실제 원격 접근은 테스트하지 않음.
 
