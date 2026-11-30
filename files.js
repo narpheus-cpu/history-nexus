@@ -59,6 +59,7 @@ function materializeFile09(context,input,m){
   let existingRelations=new Map(context.relations.map(row=>[row.id,row]));
   patch.relations=patch.relations.map(row=>{let complete=['from','to','type','description'].every(key=>row[key]!==undefined);return complete?row:{...structuredClone(existingRelations.get(row.id)||{}),...row};});
   for(let relation of patch.relations){needed.add(relation.from);needed.add(relation.to);}
+  if(m==='mind'){let queue=[...needed];for(let i=0;i<queue.length;i++){let row=own.get(queue[i])||known.get(queue[i]);for(let parent of row?.parent_ids||[])if(!needed.has(parent)){needed.add(parent);queue.push(parent);}}}
   patch[node]=[...needed].map(id=>{let row=own.get(id),complete=row&&['title','description',...(m==='history'?['start_year','region','importance']:[])].every(key=>row[key]!==undefined);if(complete)return row;let existing=known.get(id);if(!existing)throw Error('선택 파일의 연결에 필요한 항목이 없어: '+id);return {...structuredClone(existing),...(row||{})};});
   if(m==='history'){
     let sources=new Map(context.sources.map(row=>[row.id,row])),ownSources=new Map(patch.sources.map(row=>[row.id,row])),sourceIDs=new Set(ownSources.keys());

@@ -18,6 +18,7 @@ const sandbox = { structuredClone, $: element };
 vm.createContext(sandbox);
 const run = expression => vm.runInContext(expression, sandbox);
 run(baseFunctions.join('\n'));
+run((await readFile(new URL('../mind-layout.js', import.meta.url), 'utf8')).split('// UI integration.')[0]);
 const history = JSON.parse(await readFile(new URL('../data/database.json', import.meta.url), 'utf8'));
 const mind = JSON.parse(await readFile(new URL('../data/mindmap.json', import.meta.url), 'utf8'));
 Object.assign(sandbox, {

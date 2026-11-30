@@ -7,7 +7,15 @@
       "title": "봉건제",
       "category": "사회·정치",
       "description": "토지와 봉사, 충성 관계를 중심으로 구성된 중세 사회의 제도.",
-      "history_id": "med_fief"
+      "history_id": "med_fief",
+      "importance": 4,
+      "centrality": 3,
+      "parent_ids": [
+        "m_institution"
+      ],
+      "cluster": "역사와 국가",
+      "is_core": false,
+      "layout_origin": "sample_design"
     },
     {
       "id": "m_war",
@@ -17,38 +25,76 @@
       ],
       "category": "역사·정치",
       "description": "잉글랜드와 프랑스의 전쟁. 봉건적 토지 문제와 국가 형성의 관계를 살펴보는 연결 개념.",
-      "history_id": "med_war"
+      "history_id": "med_war",
+      "importance": 4,
+      "centrality": 4,
+      "parent_ids": [],
+      "cluster": "역사와 국가",
+      "is_core": false,
+      "layout_origin": "sample_design"
     },
     {
       "id": "m_state",
       "title": "중앙집권적 국가",
       "category": "정치학",
       "description": "국가 권력이 중앙의 제도와 기관에 집중되는 정치적 구조.",
-      "history_id": "med_state"
+      "history_id": "med_state",
+      "importance": 5,
+      "centrality": 5,
+      "parent_ids": [
+        "m_institution"
+      ],
+      "cluster": "역사와 국가",
+      "is_core": true,
+      "layout_origin": "sample_design"
     },
     {
       "id": "m_authority",
       "title": "권위",
       "category": "철학·정치학",
-      "description": "명령이나 판단이 정당한 것으로 받아들여지는 관계."
+      "description": "명령이나 판단이 정당한 것으로 받아들여지는 관계.",
+      "importance": 3,
+      "centrality": 3,
+      "parent_ids": [],
+      "cluster": "역사와 국가",
+      "is_core": false,
+      "layout_origin": "sample_design"
     },
     {
       "id": "m_institution",
       "title": "제도",
       "category": "사회과학",
-      "description": "공동체의 행동과 관계를 조직하는 규칙 및 관행."
+      "description": "공동체의 행동과 관계를 조직하는 규칙 및 관행.",
+      "importance": 4,
+      "centrality": 4,
+      "parent_ids": [],
+      "cluster": "역사와 국가",
+      "is_core": false,
+      "layout_origin": "sample_design"
     },
     {
       "id": "m_evidence",
       "title": "근거",
       "category": "철학·과학",
-      "description": "주장이나 설명을 평가할 때 사용하는 자료와 이유."
+      "description": "주장이나 설명을 평가할 때 사용하는 자료와 이유.",
+      "importance": 3,
+      "centrality": 3,
+      "parent_ids": [],
+      "cluster": "설명과 근거",
+      "is_core": false,
+      "layout_origin": "sample_design"
     },
     {
       "id": "m_explanation",
       "title": "인과적 설명",
       "category": "철학·과학",
-      "description": "어떤 변화가 무엇 때문에 발생했는지 설명하는 방식."
+      "description": "어떤 변화가 무엇 때문에 발생했는지 설명하는 방식.",
+      "importance": 4,
+      "centrality": 4,
+      "parent_ids": [],
+      "cluster": "설명과 근거",
+      "is_core": true,
+      "layout_origin": "sample_design"
     }
   ],
   "relations": [
@@ -57,42 +103,54 @@
       "from": "m_feudal",
       "to": "m_war",
       "type": "역사적 배경",
-      "description": "봉건적 토지 보유 관계가 전쟁의 배경을 이해하는 데 중요하다."
+      "description": "봉건적 토지 보유 관계가 전쟁의 배경을 이해하는 데 중요하다.",
+      "strength": 4,
+      "layout_origin": "sample_design"
     },
     {
       "id": "mr2",
       "from": "m_war",
       "to": "m_state",
       "type": "역사적 변화",
-      "description": "전쟁 과정에서 군사·조세 조직의 변화가 진행되었다."
+      "description": "전쟁 과정에서 군사·조세 조직의 변화가 진행되었다.",
+      "strength": 5,
+      "layout_origin": "sample_design"
     },
     {
       "id": "mr3",
       "from": "m_state",
       "to": "m_authority",
       "type": "관련 개념",
-      "description": "국가의 권력과 그 정당성을 살펴볼 수 있다."
+      "description": "국가의 권력과 그 정당성을 살펴볼 수 있다.",
+      "strength": 3,
+      "layout_origin": "sample_design"
     },
     {
       "id": "mr4",
       "from": "m_institution",
       "to": "m_state",
       "type": "구성 요소",
-      "description": "국가를 운영하는 조직과 규칙은 제도에 해당한다."
+      "description": "국가를 운영하는 조직과 규칙은 제도에 해당한다.",
+      "strength": 5,
+      "layout_origin": "sample_design"
     },
     {
       "id": "mr5",
       "from": "m_evidence",
       "to": "m_explanation",
       "type": "방법론",
-      "description": "인과적 설명을 평가하는 데 근거가 필요하다."
+      "description": "인과적 설명을 평가하는 데 근거가 필요하다.",
+      "strength": 5,
+      "layout_origin": "sample_design"
     },
     {
       "id": "mr6",
       "from": "m_explanation",
       "to": "m_war",
       "type": "적용 사례",
-      "description": "전쟁의 원인 분석은 인과적 설명의 사례다."
+      "description": "전쟁의 원인 분석은 인과적 설명의 사례다.",
+      "strength": 3,
+      "layout_origin": "sample_design"
     }
   ]
 }
