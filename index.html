@@ -1377,32 +1377,10 @@ $('saveSettings').onclick=()=>{try{readConfig();$('settingsStatus').textContent=
 async function loadPublished(){if(location.protocol==='file:')return structuredClone(baseline);try{let r=await fetch('./data/database.json',{cache:'no-cache'});if(!r.ok)throw Error();let d=await r.json();if(validate(d).length)throw Error();return d}catch{return structuredClone(baseline)}}async function init(){try{let c=JSON.parse(localStorage.getItem('nexus-repo')||'null');if(c){config.repo=c.repo;config.branch=c.branch;$('repo').value=c.repo;$('branch').value=c.branch}}catch{}let d=await loadPublished();try{let draft=JSON.parse(localStorage.getItem('nexus-v04-draft')||'null');if(draft&&!validate(draft).length){let m=merge(d,draft);if(!m.errors.length)d=m.out;else $('status').title='로컬 초안 충돌: 공개 데이터 사용'}}catch{}installData(d);if(selected)focus(selected,false,true);if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 
 const PROMPT_KEY='nexus-ai-help-template-v2';
-const DEFAULT_PROMPT=`아래 역사 데이터를 바탕으로, 역사 초보자도 쉽게 이해할 수 있도록 단문 중심의 리드미컬한 한국어로 해설해줘.
-사건들을 단순 나열하지 말고 왜 원인에서 결과로 이어졌는지 설명해줘(모호함 금지; 단순화의 위험을 무릅쓰더라도 쉽고 단순하게 설명 필요). 답변에는 아래 네 개의 큰 제목을 반드시 그대로 포함하고, 각 항목을 충분히 풀어 설명해줘. 제공된 데이터와 자료 근거를 우선하고, 자료에 없는 내용은 네가 외부정보를 조사해서 적어줘. 직접적 원인, 간접적 원인, 구조적 배경을 구분하고, 불확실하거나 누락된 내용은 명시해줘. 해설의 질을 높이기 위해 제한적으로 외부 정보 사용 가능해; '근거는 참고만 하고 답변 내용에는 적지 마;
-
-# 헤드라인+핵심사건명
-(※ 핵심사건명 위에 신문기사의 헤드라인 느낌의 제목을 병기해)
-{사건명}
-연도: {연도}
-지역: {지역}
-간략요약(※ 신문기사의 리드문처럼 결론을 포함하여 사건을 개괄적으로 요약할 것)
-
-# 사건개요
-{사건개요}
-
-# 원인 및 배경
-{원인및배경}
-
-# 결과 및 영향
-{결과및영향}
-
-# 동시기의 한반도
-{한반도}
-
-# 자료 근거
-{출처}`;
+const DEFAULT_PROMPT="아래 역사 데이터를 바탕으로, 역사 초보자도 쉽게 이해할 수 있도록 단문 중심의 리드미컬한 한국어로 해설해줘.\n사건들을 단순 나열하지 말고 왜 원인에서 결과로 이어졌는지 설명해줘(모호함 금지; 단순화의 위험을 무릅쓰더라도 쉽고 단순하게 설명 필요). 답변에는 아래 네 개의 큰 제목을 반드시 그대로 포함하고, 각 항목을 충분히 풀어 설명해줘. 제공된 데이터와 자료 근거를 우선하고, 자료에 없는 내용은 네가 외부정보를 조사해서 적어줘. 직접적 원인, 간접적 원인, 구조적 배경을 구분하고, 불확실하거나 누락된 내용은 명시해줘. 해설의 질을 높이기 위해 제한적으로 외부 정보 사용 가능해; '근거는 참고만 하고 답변 내용에는 적지 마;\n\n# 헤드라인+핵심사건명\n(※ 핵심사건명 위에 신문기사의 헤드라인 느낌의 제목을 병기해)\n{사건명}\n연도: {연도}\n지역: {지역}\n간략요약(※ 신문기사의 리드문처럼 결론을 포함하여 사건을 개괄적으로 요약할 것)\n\n# 사건개요\n{사건개요}\n\n# 원인 및 배경\n{원인및배경}\n\n# 결과 및 영향\n{결과및영향}\n\n# 동시기의 한반도\n{한반도}\n\n# 자료 근거\n{출처}";
+const DEFAULT_MIND_PROMPT24="아래 개념 데이터를 바탕으로, 초보자도 이해할 수 있도록 단문 중심의 리드미컬한 한국어로 풍부하게 해설해줘.\n먼저 선택한 개념을 쉬운 말로 정의하고, 해당 책에서 왜 중요하게 다루는지와 어떤 문제를 설명하는지 풀어줘. 용어를 다시 나열하는 데 그치지 말고 구체적인 사례와 비유로 설명해줘.\n연결 개념들을 하나씩 소개하고, 선택한 개념과 무엇이 같고 다른지, 어떤 조건이나 과정을 통해 연결되는지 명확하게 설명해줘. 인과·영향은 방향과 작동 과정을, 포함·구성은 상하위와 역할을, 대조는 공통점과 차이점을, 사례·방법론은 무엇을 설명하거나 검증하는지 구분해줘. 직접적인 관계와 간접적인 관련성을 혼동하지 마. 자료에 없는 관계는 사실처럼 만들어내지 마.\n제공된 설명과 자료 근거를 우선해. 더 풍부하고 정확한 해설에 필요한 경우 외부 정보를 조사해 보충해도 돼. 책의 해석과 외부 보충 설명을 구분하고, 불확실하거나 자료가 누락된 부분은 명시해줘. 근거 위치는 참고용이며 답변에 근거 목록을 나열하지 마.\n아래 큰 제목을 사용해 충분히 설명하고, 마지막에는 핵심 개념과 연결 관계를 짧게 정리해줘.\n\n# 개념명\n{개념명}\n별칭: {별칭}\n\n# 개념 설명\n{개념설명}\n\n# 연결 개념과의 관계\n{연결개념}\n\n# 한눈에 정리\n선택한 개념의 뜻과 연결 관계를 간단한 문장으로 정리해줘.\n\n[참고용 자료 근거 — 답변에는 목록을 재출력하지 마]\n{자료근거}";
 const requiredPrompt=[['헤드라인+핵심사건명','사건명'],['사건개요','사건개요'],['원인 및 배경','원인및배경'],['결과 및 영향','결과및영향']];
-function templateError(t){if(!t.trim())return '프롬프트가 비어 있어.';for(let [heading,token] of requiredPrompt){if(!t.split(/\r?\n/).some(line=>line.trim().replace(/^#{1,6}\s*/, '').replace(/^\[|\]$/g,'')===heading)||!t.includes('{'+token+'}'))return '필수 제목 또는 변수가 없어: '+heading+' / {'+token+'}'}return ''}
+function templateError(t){if(!t.trim())return '프롬프트가 비어 있어.';for(let [heading,token] of requiredPrompt){if(!t.split(/\r?\n/).some(line=>[heading,...(heading==='헤드라인+핵심사건명'?['핵심사건명']:[])].includes(line.trim().replace(/^#{1,6}\s*/, '').replace(/^\[|\]$/g,'')))||!t.includes('{'+token+'}'))return '필수 제목 또는 변수가 없어: '+heading+' / {'+token+'}'}return ''}
 let promptTemplate=DEFAULT_PROMPT;try{let t=localStorage.getItem(PROMPT_KEY);if(t&&!templateError(t))promptTemplate=t}catch{}
 function sourceText(a){let ss=sourceIds(a).map(id=>{let s=db.sources.find(x=>x.id===id);return s?[s.title,s.author,s.locator].filter(Boolean).join(' / '):id});return [...ss,a.evidence].filter(Boolean).join(' | ')||'등록된 근거 없음'}
 function relationText(id,dir){let rs=db.relations.filter(r=>r[dir==='cause'?'to':'from']===id&&(source==='all'||sourceIds(r).includes(source)));if(!rs.length)return '현재 데이터에 등록된 관계 없음(역사적으로 원인 또는 결과가 없다는 뜻은 아님).';return rs.map(r=>{let e=E(r[dir==='cause'?'from':'to']);return '- '+(e?.title||'?')+(e?' ('+(e.date||yearLabel(e.start_year))+')':'')+'\n  관계 유형: '+(types[r.type]||r.type)+'\n  관계 설명: '+r.description+'\n  근거: '+sourceText(r)}).join('\n')}
@@ -1451,8 +1429,8 @@ let moved=false,mp=new Map();ms.addEventListener('pointerdown',e=>{if(e.button!=
 function switchMode(m){if(mode===m)return;mode=m;staged=null;$('historyMain').classList.toggle('hidden',m!=='history');$('mindMain').classList.toggle('hidden',m!=='mind');$('histTab').classList.toggle('active',m==='history');$('mindTab').classList.toggle('active',m==='mind');$('searchForm').classList.toggle('hidden',m==='mind');$('timelineBtn').classList.toggle('hidden',m==='mind');if(m==='mind'){drawMind();showMind(mindSelected);mindFit()}else{draw();updateCamera();showEvent(selected)}}$('histTab').onclick=()=>switchMode('history');$('mindTab').onclick=()=>switchMode('mind');
 // Sample ruler records: demonstration only; no claim of complete or independently verified coverage.
 let RULERS=[{id:'william1',name:'윌리엄 1세',aliases:['정복왕 윌리엄'],epithet:'정복왕',group:'잉글랜드',dynasty:'노르만 왕조',start:1066,end:1087},{id:'henry2',name:'헨리 2세',epithet:'',group:'잉글랜드',dynasty:'플랜태저넷 왕조',start:1154,end:1189},{id:'edward3',name:'에드워드 3세',group:'잉글랜드',dynasty:'플랜태저넷 왕조',start:1327,end:1377},{id:'richard2',name:'리처드 2세',group:'잉글랜드',dynasty:'플랜태저넷 왕조',start:1377,end:1399},{id:'henry4',name:'헨리 4세',group:'잉글랜드',dynasty:'랭커스터 왕가',start:1399,end:1413},{id:'henry5',name:'헨리 5세',group:'잉글랜드',dynasty:'랭커스터 왕가',start:1413,end:1422},{id:'henry6',name:'헨리 6세',group:'잉글랜드',dynasty:'랭커스터 왕가',start:1422,end:1461},{id:'henry6b',name:'헨리 6세',group:'잉글랜드',dynasty:'랭커스터 왕가',start:1470,end:1471},{id:'philip6',name:'필리프 6세',group:'프랑스',dynasty:'발루아 왕조',start:1328,end:1350},{id:'john2',name:'장 2세',epithet:'선량왕',group:'프랑스',dynasty:'발루아 왕조',start:1350,end:1364},{id:'charles5',name:'샤를 5세',epithet:'현명왕',group:'프랑스',dynasty:'발루아 왕조',start:1364,end:1380},{id:'charles6',name:'샤를 6세',group:'프랑스',dynasty:'발루아 왕조',start:1380,end:1422},{id:'charles7',name:'샤를 7세',epithet:'승리왕',group:'프랑스',dynasty:'발루아 왕조',start:1422,end:1461},{id:'clement5',name:'클레멘스 5세',group:'교황권',dynasty:'아비뇽 교황청',start:1305,end:1314},{id:'gregory11',name:'그레고리우스 11세',group:'교황권',dynasty:'아비뇽·로마 교황청',start:1370,end:1378},{id:'urban6',name:'우르바누스 6세',group:'교황권',dynasty:'로마 계열',start:1378,end:1389},{id:'clement7',name:'클레멘스 7세',group:'교황권',dynasty:'아비뇽 대립교황 계열',start:1378,end:1394},{id:'sejong',name:'세종',group:'한반도',dynasty:'조선 왕조',start:1418,end:1450},{id:'munjong',name:'문종',group:'한반도',dynasty:'조선 왕조',start:1450,end:1452},{id:'danjong',name:'단종',group:'한반도',dynasty:'조선 왕조',start:1452,end:1455}];
-let rulerSelected=null;function renderRulers(group){let root=$('rulerList');root.replaceChildren();let list=RULERS.filter(r=>r.group===group),dyn=null;for(let r of list){if(dyn!==r.dynasty){dyn=r.dynasty;root.append(html('div',dyn,'ruler-band'))}let row=html('div',undefined,'reign-row'+(r.name===rulerSelected?.name&&r.group===rulerSelected?.group?' current':'')),name=html('div');name.append(html('strong',r.name));if(r.epithet)name.append(html('small',r.epithet));row.append(html('strong',r.start+'–'+r.end),name);root.append(row)}if(group==='교황권')root.append(html('p','대분열기의 로마·아비뇽 계열은 재위 시기가 겹쳐 표시될 수 있어.','muted'))}
-function openRuler(r){rulerSelected=r;$('rulerTitle').textContent=r.name+(r.epithet?' · '+r.epithet:'')+' 재위 연표';$('rulerGroup').value=r.group;renderRulers(r.group);$('rulerDialog').showModal();requestAnimationFrame(()=> $('rulerList').querySelector('.current')?.scrollIntoView({block:'nearest'}))}
+let rulerSelected=null;function renderRulers(group){let root=$('rulerList');root.replaceChildren();let list=RULERS.filter(r=>rulerGroup24(r.group)===rulerGroup24(group)),dyn=null;for(let r of list){if(dyn!==r.dynasty){dyn=r.dynasty;root.append(html('div',dyn,'ruler-band'))}let row=html('div',undefined,'reign-row'+(r.name===rulerSelected?.name&&r.group===rulerSelected?.group?' current':'')),name=html('div');name.append(html('strong',r.name));if(r.epithet)name.append(html('small',r.epithet));row.append(html('strong',r.start+'–'+r.end),name);root.append(row)}if(group==='교황권')root.append(html('p','대분열기의 로마·아비뇽 계열은 재위 시기가 겹쳐 표시될 수 있어.','muted'))}
+function openRuler(r){rulerSelected=r;$('rulerTitle').textContent=r.name+(r.epithet?' · '+r.epithet:'')+' 재위 연표';$('rulerGroup').value=rulerGroup24(r.group);renderRulers(rulerGroup24(r.group));$('rulerDialog').showModal();requestAnimationFrame(()=> $('rulerList').querySelector('.current')?.scrollIntoView({block:'nearest'}))}
 for(let g of [...new Set(RULERS.map(r=>r.group))])$('rulerGroup').append(new Option(g,g));$('rulerGroup').onchange=()=>renderRulers($('rulerGroup').value);
 const linkedRulers={med_norman:['william1'],med_fief:['william1','henry2'],med_war:['edward3','philip6'],med_gascony:['edward3','philip6'],med_succession:['edward3','philip6'],med_crecy:['edward3','philip6'],med_poitiers:['edward3','john2'],med_bretigny:['edward3','john2'],med_agincourt:['henry5','charles6'],med_troyes:['henry5','charles6'],med_charles:['charles7','sejong'],med_arras:['charles7','sejong'],med_endwar:['charles7','henry6','danjong'],med_avignon:['clement5'],med_rome:['gregory11'],med_schism:['urban6','clement7']};
 const oldShow=showEvent;showEvent=function(id){oldShow(id);let e=E(id);if(!e)return;let body=$('detailBody'),matches=RULERS.filter(r=>(Array.isArray(e.ruler_ids)&&e.ruler_ids.includes(r.id))||linkedRulers[id]?.includes(r.id)||[r.name,...(r.aliases||[])].some(n=>(e.description||'').includes(n)||(e.korean_context||'').includes(n)));{let h=html('h3','관련 지도자'),group=html('div');for(let r of matches){let b=html('button',r.name+(r.epithet?' ('+r.epithet+')':''),'related');b.onclick=()=>openRuler(r);group.append(b)}if(!matches.length)group.append(html('p','등록된 관련 지도자 없음','muted'));let first=[...body.querySelectorAll('h3')].find(n=>n.textContent==='동시기의 한반도');if(first)first.before(h,group);else body.append(h,group)}let names=[...new Map(matches.flatMap(r=>[r.name,...(r.aliases||[])].map(n=>[n,r]))).entries()].sort((a,b)=>b[0].length-a[0].length);for(let el of body.querySelectorAll('p')){let str=el.textContent;if(!names.some(([n])=>str.includes(n)))continue;el.replaceChildren();while(str){let hit=names.map(([n,r])=>({n,r,i:str.indexOf(n)})).filter(x=>x.i>=0).sort((a,b)=>a.i-b.i||b.n.length-a.n.length)[0];if(!hit){el.append(document.createTextNode(str));break}el.append(document.createTextNode(str.slice(0,hit.i)));let b=html('button',hit.n,'leader-link');b.onclick=()=>openRuler(hit.r);el.append(b);str=str.slice(hit.i+hit.n.length)}}};
@@ -1488,7 +1466,7 @@ $('resetLocal').onclick=async()=>{if(!confirm('현재 탭의 로컬 파일을 �
 const previewBase07=preview06;preview06=function(){return previewBase07();};
 const mindShow07=showMind;showMind=function(id){mindShow07(id);let c=mindData.concepts.find(c=>c.id===id);if(c){let body=$('mindBody');variantsAfter(body,'개념 설명',c);if(c.source||c.evidence){body.append(html('h3','자료 근거'),html('p',[c.source,c.evidence].filter(Boolean).join('\n')))}}};const relationShow07=showRelation;showRelation=function(id,trigger){relationShow07(id,trigger);let r=R(id);if(r){variantsAfter($('detailBody'),'인과관계 해설',r);variantsAfter($('detailBody'),'근거 위치',r)}};
 // Reign IDs distinguish periods, person IDs group restoration periods. The sample stays clearly limited.
-renderRulers=function(group){let root=$('rulerList');root.replaceChildren();let list=RULERS.filter(r=>r.group===group).sort((a,b)=>a.start-b.start||a.end-b.end),dyn=null;for(let r of list){let parent=r.dynasty_parent||(r.dynasty==='랭커스터 왕가'?'플랜태저넷 왕조':'');if(dyn!==r.dynasty){dyn=r.dynasty;let band=html('div',dyn,'ruler-band');if(parent)band.prepend(html('small',parent));root.append(band)}let row=html('div',undefined,'reign-row'+(r.id===rulerSelected?.id?' current':'')),name=html('div'),person=r.person_id||(r.id==='henry6b'?'henry6':r.id);name.append(html('strong',r.name));if(r.epithet)name.append(html('small',r.epithet));if(list.some(x=>x.id!==r.id&&(x.person_id||(x.id==='henry6b'?'henry6':x.id))===person&&x.start<r.start))name.append(html('small','복위'));if(list.some(x=>x.id!==r.id&&x.start<r.end&&x.end>r.start))name.append(html('small','다른 재위 구간과 중첩','overlap'));row.append(html('strong',r.start+'–'+r.end),name);root.append(row)}};
+renderRulers=function(group){let root=$('rulerList');root.replaceChildren();let list=RULERS.filter(r=>rulerGroup24(r.group)===rulerGroup24(group)).sort((a,b)=>a.start-b.start||a.end-b.end),dyn=null;for(let r of list){let parent=r.dynasty_parent||(r.dynasty==='랭커스터 왕가'?'플랜태저넷 왕조':'');if(dyn!==r.dynasty){dyn=r.dynasty;let band=html('div',dyn,'ruler-band');if(parent)band.prepend(html('small',parent));root.append(band)}let row=html('div',undefined,'reign-row'+(r.id===rulerSelected?.id?' current':'')),name=html('div'),person=r.person_id||(r.id==='henry6b'?'henry6':r.id);name.append(html('strong',r.name));if(r.epithet)name.append(html('small',r.epithet));if(list.some(x=>x.id!==r.id&&(x.person_id||(x.id==='henry6b'?'henry6':x.id))===person&&x.start<r.start))name.append(html('small','복위'));if(list.some(x=>x.id!==r.id&&x.start<r.end&&x.end>r.start))name.append(html('small','다른 재위 구간과 중첩','overlap'));row.append(html('strong',r.start+'–'+r.end),name);root.append(row)}};
 async function init07(){// initialize v06 migration and public data first; block local actions until shelf restored
 $('localApply').disabled=true;await init06();try{idb07=await open07();storageEngine='IndexedDB'}catch{storageEngine='localStorage (대체 저장)'}let saved=null;try{if(storageEngine==='IndexedDB'){saved=await idbRead07();if(saved==null){let raw=localStorage.getItem(shelfKey);if(raw!==null){saved=JSON.parse(raw);checkShelf07(saved);await idbWrite07(saved)}}}else{let raw=localStorage.getItem(shelfKey);saved=raw===null?null:JSON.parse(raw)}if(saved){checkShelf07(saved);shelf=saved;localH=collect07(shelf,'history');localM=collect07(shelf,'mind')}else{for(let [m,p] of [['history',localH],['mind',localM]])if(p.relations.length||p[m==='mind'?'concepts':'events'].length||p.sources?.length)shelf[m].push({id:'legacy-'+m,name:'이전 버전 로컬 데이터',active:true,patch:p});await saveShelf07(shelf)}shelfReady08=true;installHistory();if(mode==='mind'){drawMind();showMind(mindSelected);mindFit()}if(selected)focus(selected,false,true)}catch(e){shelfReady08=false;$('status').textContent='로컬 데이터 초기화 실패(원본 유지): '+e.message;console.warn(e)} }
 
@@ -1700,6 +1678,9 @@ setupMindLayout11();
 'use strict';
 // One contract for generation, chronology review and import diagnostics. No date is rewritten.
 const HISTORY_CONTRACT22={required:['id','title','start_year','region','importance','description'],precision:['exact','approximate','unknown'],temporalKinds:['point','period','open']};
+// Geographic navigation aliases only. Original polity/dynasty/reign records stay unchanged.
+const RULER_GROUP_ALIASES24={'대한민국':'한반도','페르시아':'이란','수코타이 왕국':'태국','아유타야 왕국':'태국','톤부리 왕국':'태국'};
+function rulerGroup24(value){let name=String(value||'').trim();return RULER_GROUP_ALIASES24[name]||name;}
 function historyDateInfo22(event){
   let label=typeof event?.date==='string'?event.date:'',precision=event?.date_precision;
   if(!precision)precision=/미상|불명|미확정|알 수 없|불확실/.test(label)?'unknown':/근사|추정|무렵|대략|전후|초반|중반|후반|전반|\d+\s*세기|\d{2,}\s*년대|(?:년|월|일)\s*경/.test(label)?'approximate':'exact';
@@ -2096,7 +2077,7 @@ function refreshRulers10(){
   if(!shelfReady08)return;if(!publishedRulers10)publishedRulers10={...RULER_SAMPLE10,rulers:structuredClone(RULERS)};
   try{let entries=rulerEntries10(),entry=entries.find(row=>row.key===fileView09.rulers)||entries[0];if(fileView09.rulers!==(entry?.key||null)){rulerSelected=null;$('rulerTitle').textContent='지도자 재위 연표';}fileView09.rulers=entry?.key||null;writeStore('nexus-file-view-v1',fileView09);RULERS=singleRegisteredData23(entry,null,'rulers').rulers;
     let picker=$('rulerFileSelect23');if(picker){picker.replaceChildren(...entries.map(row=>new Option((row.location==='online'?'온라인 · ':'로컬 · ')+row.name,row.key)));if(!entries.length)picker.append(new Option('등록된 JSON 없음',''));picker.value=fileView09.rulers||'';picker.disabled=!entries.length;}
-    let group=$('rulerGroup'),previous=group.value,groups=[...new Set(RULERS.map(row=>row.group))];group.replaceChildren(...groups.map(name=>new Option(name,name)));if(groups.includes(previous))group.value=previous;group.disabled=!groups.length;
+    let group=$('rulerGroup'),previous=rulerGroup24(group.value),groups=[...new Set(RULERS.map(row=>rulerGroup24(row.group)))];group.replaceChildren(...groups.map(name=>new Option(name,name)));if(groups.includes(previous))group.value=previous;group.disabled=!groups.length;
     if(rulerSelected){rulerSelected=RULERS.find(row=>row.id===rulerSelected.id)||null;if(!rulerSelected)$('rulerTitle').textContent='지도자 재위 연표';}
     $('rulerDialog').querySelector('.notice').textContent=(entry?entry.name:'선택 파일 없음')+' · 재위 구간 '+RULERS.length+'개. 선택한 JSON 한 파일만 표시해.';
     if($('rulerDialog').open)renderRulers(group.value);
@@ -2145,6 +2126,7 @@ function rulerPrompt10(){return `첨부 자료만 근거로 지도자 연표 JSO
 선택 필드: person_id, dynasty_parent, epithet, aliases, description, source, evidence, notes.
 id는 영문·숫자·._:- 조합 100자 이하이며 이 파일 안에서 중복되지 않게 작성해.
 복위는 재위 구간마다 별도 id로 작성하고 같은 인물임을 확인한 경우 공통 person_id를 사용해. 공동 통치는 겹치는 구간을 유지해. group에는 나라·정치체 등 연표 그룹을, dynasty에는 왕조·계열을 넣어.
+연표의 지역 분류는 대한민국을 한반도, 페르시아를 이란, 수코타이·아유타야·톤부리 왕국을 태국으로 묶어 볼 수 있어. 원래 정치체·왕조·계열은 dynasty와 설명에 구별해 보존해. 로마·동로마·서로마처럼 구분이 필요한 정치체를 근거 없이 같은 계승 구간으로 합치지 마.
 start/end는 숫자이며 start <= end. 기원전은 음수, 연도 0은 사용하지 마. 설명에서 외국 지명은 오늘날 위치, 연도는 동시기 한반도 정보를 자료로 확인할 수 있을 때 함께 적고 모르면 지어내지 마.
 source와 evidence에 실제 첨부 자료 이름과 위치를 보존해. 역사적 사실과 자료의 해석을 구분해. 개인정보나 인증정보는 넣지 마. 결과는 UTF-8 JSON 파일로 제공해.
 다른 JSON을 참조하지 않는 독립형 파일로 작성해. 각 재위 구간은 필수 필드를 모두 포함해. 이 프롬프트에는 예제 JSON이나 실제 데이터 목록을 넣지 않아.`;}
@@ -2261,4 +2243,50 @@ function setupSingleFile23(){
 setupSingleFile23();
 
 init07().then(async()=>{await migrateMindShelf11();syncFileUI09(true);refreshActive();if(mode==='mind')mindFit();}).catch(error=>{$('status').textContent='초기화 실패(원본 유지): '+error.message;});
+</script><script id="aiHelp24">
+// AI help uses an explicit content allowlist, never rendered layout statistics or raw JSON.
+'use strict';
+const MIND_PROMPT_KEY24='nexus-ai-help-mind-template-v1';
+function mindText24(value){return typeof value==='string'?value:'';}
+function mindVariants24(row){return (Array.isArray(row?.interpretations)?row.interpretations:[]).filter(record=>record&&typeof record.text==='string').map(record=>'- '+record.text+(record.source?' (해석 출처: '+mindText24(record.source)+')':'')).join('\n');}
+function mindEvidence24(row,data){
+  let texts=[mindText24(row?.source),mindText24(row?.evidence)];
+  for(let id of Array.isArray(row?.sources)?row.sources:[]){let source=(Array.isArray(data?.sources)?data.sources:[]).find(item=>item.id===id);if(source)texts.push([source.title,source.author,source.locator].filter(value=>typeof value==='string').join(' / '));}
+  for(let record of [...(Array.isArray(row?.evidence_records)?row.evidence_records:[]),...(Array.isArray(row?.interpretations)?row.interpretations:[])])if(record&&typeof record==='object')texts.push([mindText24(record.text),mindText24(record.source),mindText24(record.evidence)].filter(Boolean).join(' / '));
+  return [...new Set(texts.filter(Boolean))].join(' | ')||'등록된 자료 근거 없음';
+}
+function mindPromptValues24(data,id){
+  let concept=data?.concepts?.find(row=>row.id===id);if(!concept)return null;
+  let related=[],evidence=[concept.title+': '+mindEvidence24(concept,data)];
+  for(let relation of data.relations||[]){if(relation.from!==id&&relation.to!==id)continue;let other=data.concepts.find(row=>row.id===(relation.from===id?relation.to:relation.from));if(!other)continue;
+    let from=data.concepts.find(row=>row.id===relation.from),to=data.concepts.find(row=>row.id===relation.to),pair=relation.type==='대조'?from.title+' ↔ '+to.title:from.title+' → '+to.title;
+    related.push('- 연결 개념: '+other.title+'\n  개념 설명: '+mindText24(other.description)+(mindVariants24(other)?'\n  추가 해석: '+mindVariants24(other):'')+'\n  관계 유형: '+mindText24(relation.type)+'\n  기록된 관계 방향: '+pair+'\n  관계 해설: '+mindText24(relation.description)+(mindVariants24(relation)?'\n  관계의 추가 해석: '+mindVariants24(relation):''));
+    evidence.push(other.title+': '+mindEvidence24(other,data),pair+': '+mindEvidence24(relation,data));
+  }
+  return {'개념명':concept.title,'별칭':(Array.isArray(concept.aliases)?concept.aliases:[]).filter(value=>typeof value==='string').join(', ')||'등록된 별칭 없음','개념설명':mindText24(concept.description)+(mindVariants24(concept)?'\n자료의 추가 해석:\n'+mindVariants24(concept):''),'연결개념':related.join('\n\n')||'현재 파일에 등록된 연결 관계 없음. 실제로 관련 개념이 없다는 뜻은 아니며 자료 밖의 연결을 임의로 확정하지 마.','자료근거':[...new Set(evidence)].join('\n')};
+}
+function fillMindPrompt24(template,data,id){let values=mindPromptValues24(data,id);return values?template.replace(/\{([^{}]+)\}/g,(all,key)=>Object.hasOwn(values,key)?values[key]:all):'';}
+function mindTemplateError24(template){
+  if(!template.trim())return '프롬프트가 비어 있어.';
+  for(let token of ['개념명','개념설명','연결개념'])if(!template.includes('{'+token+'}'))return '필수 변수가 없어: {'+token+'}';
+  return '';
+}
+function storedMindTemplate24(storage,fallback){try{let saved=storage.getItem(MIND_PROMPT_KEY24);return saved&&!mindTemplateError24(saved)?saved:fallback;}catch{return fallback;}}
+
+// UI integration.
+let mindAiTemplate24=DEFAULT_MIND_PROMPT24,mindHelpConcept24=null;try{mindAiTemplate24=storedMindTemplate24(localStorage,DEFAULT_MIND_PROMPT24);}catch{}
+function makeMindPrompt24(template=mindAiTemplate24){return fillMindPrompt24(template,mindData,mindHelpConcept24||mindSelected);}
+function mindPromptPreview24(){let value=$('mindPromptTemplate24').value,error=mindTemplateError24(value);$('mindPromptMessage24').textContent=error||'필수 변수 확인 완료';$('mindPromptPreview24').value=makeMindPrompt24(value);$('mindPromptSave24').disabled=$('mindPromptCopy24').disabled=!!error;}
+function setupMindAI24(){
+  let title=$('mindTitle'),heading=html('div',undefined,'event-heading'),actions=$('aiActions').cloneNode(true);actions.id='mindAiActions24';actions.classList.remove('hidden');title.before(heading);heading.append(title,actions);
+  let help=actions.querySelector('#aiHelp'),edit=actions.querySelector('#aiEdit');help.id='mindAiHelp24';help.title='선택 개념과 연결 관계의 해설 요청 프롬프트 복사';edit.id='mindAiEdit24';edit.setAttribute('aria-label','AI도움 프롬프트 편집');help.onclick=()=>{let text=makeMindPrompt24();if(text)copyPrompt(text);else toast('먼저 개념을 선택해.');};
+  let editor=$('promptDialog').cloneNode(true);editor.id='mindPromptDialog24';for(let name of ['Template','Preview','Save','Reset','Copy','Message']){let node=editor.querySelector('#prompt'+name);if(node)node.id='mindPrompt'+name+'24';}for(let label of editor.querySelectorAll('label[for]'))label.htmlFor='mind'+label.htmlFor[0].toUpperCase()+label.htmlFor.slice(1)+'24';
+  editor.querySelector('h2').textContent='MIND MAP AI도움 프롬프트 편집';editor.querySelector('p').textContent='개념 설명과 연결 관계의 해설 지침을 편집해. 변경은 이 브라우저의 MIND MAP에만 저장돼.';editor.querySelector('.prompt-tokens').textContent='필수 변수: {개념명}, {개념설명}, {연결개념} · 선택 변수: {별칭}, {자료근거}';editor.querySelector('label[for="mindPromptPreview24"]').firstChild.textContent='현재 개념으로 완성된 프롬프트';editor.querySelector('[data-close]').onclick=()=>editor.close();document.body.append(editor);
+  edit.onclick=()=>{$('mindPromptTemplate24').value=mindAiTemplate24;mindPromptPreview24();editor.showModal();};$('mindPromptTemplate24').oninput=mindPromptPreview24;$('mindPromptReset24').onclick=()=>{$('mindPromptTemplate24').value=DEFAULT_MIND_PROMPT24;mindPromptPreview24();};
+  $('mindPromptSave24').onclick=()=>{let value=$('mindPromptTemplate24').value;if(mindTemplateError24(value))return;mindAiTemplate24=value;let saved=true;try{localStorage.setItem(MIND_PROMPT_KEY24,value);}catch{saved=false;}editor.close();toast(saved?'MIND MAP AI도움 프롬프트 설정 저장 완료':'현재 페이지에만 적용했어. 저장 공간을 사용할 수 없어.');};$('mindPromptCopy24').onclick=()=>{let value=$('mindPromptTemplate24').value;if(!mindTemplateError24(value))copyPrompt(makeMindPrompt24(value));};
+  let previousShow=showMind;showMind=function(id){previousShow(id);mindHelpConcept24=id;let valid=mindData.concepts.some(row=>row.id===id);actions.classList.toggle('hidden',!valid);help.disabled=edit.disabled=!valid;};
+  let previousRelation=showMindRelation;showMindRelation=function(relation){previousRelation(relation);actions.classList.add('hidden');};
+}
+setupMindAI24();
+
 </script></body></html>

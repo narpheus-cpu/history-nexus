@@ -2,6 +2,9 @@
 'use strict';
 // One contract for generation, chronology review and import diagnostics. No date is rewritten.
 const HISTORY_CONTRACT22={required:['id','title','start_year','region','importance','description'],precision:['exact','approximate','unknown'],temporalKinds:['point','period','open']};
+// Geographic navigation aliases only. Original polity/dynasty/reign records stay unchanged.
+const RULER_GROUP_ALIASES24={'대한민국':'한반도','페르시아':'이란','수코타이 왕국':'태국','아유타야 왕국':'태국','톤부리 왕국':'태국'};
+function rulerGroup24(value){let name=String(value||'').trim();return RULER_GROUP_ALIASES24[name]||name;}
 function historyDateInfo22(event){
   let label=typeof event?.date==='string'?event.date:'',precision=event?.date_precision;
   if(!precision)precision=/미상|불명|미확정|알 수 없|불확실/.test(label)?'unknown':/근사|추정|무렵|대략|전후|초반|중반|후반|전반|\d+\s*세기|\d{2,}\s*년대|(?:년|월|일)\s*경/.test(label)?'approximate':'exact';
@@ -398,7 +401,7 @@ function refreshRulers10(){
   if(!shelfReady08)return;if(!publishedRulers10)publishedRulers10={...RULER_SAMPLE10,rulers:structuredClone(RULERS)};
   try{let entries=rulerEntries10(),entry=entries.find(row=>row.key===fileView09.rulers)||entries[0];if(fileView09.rulers!==(entry?.key||null)){rulerSelected=null;$('rulerTitle').textContent='지도자 재위 연표';}fileView09.rulers=entry?.key||null;writeStore('nexus-file-view-v1',fileView09);RULERS=singleRegisteredData23(entry,null,'rulers').rulers;
     let picker=$('rulerFileSelect23');if(picker){picker.replaceChildren(...entries.map(row=>new Option((row.location==='online'?'온라인 · ':'로컬 · ')+row.name,row.key)));if(!entries.length)picker.append(new Option('등록된 JSON 없음',''));picker.value=fileView09.rulers||'';picker.disabled=!entries.length;}
-    let group=$('rulerGroup'),previous=group.value,groups=[...new Set(RULERS.map(row=>row.group))];group.replaceChildren(...groups.map(name=>new Option(name,name)));if(groups.includes(previous))group.value=previous;group.disabled=!groups.length;
+    let group=$('rulerGroup'),previous=rulerGroup24(group.value),groups=[...new Set(RULERS.map(row=>rulerGroup24(row.group)))];group.replaceChildren(...groups.map(name=>new Option(name,name)));if(groups.includes(previous))group.value=previous;group.disabled=!groups.length;
     if(rulerSelected){rulerSelected=RULERS.find(row=>row.id===rulerSelected.id)||null;if(!rulerSelected)$('rulerTitle').textContent='지도자 재위 연표';}
     $('rulerDialog').querySelector('.notice').textContent=(entry?entry.name:'선택 파일 없음')+' · 재위 구간 '+RULERS.length+'개. 선택한 JSON 한 파일만 표시해.';
     if($('rulerDialog').open)renderRulers(group.value);
@@ -447,6 +450,7 @@ function rulerPrompt10(){return `첨부 자료만 근거로 지도자 연표 JSO
 선택 필드: person_id, dynasty_parent, epithet, aliases, description, source, evidence, notes.
 id는 영문·숫자·._:- 조합 100자 이하이며 이 파일 안에서 중복되지 않게 작성해.
 복위는 재위 구간마다 별도 id로 작성하고 같은 인물임을 확인한 경우 공통 person_id를 사용해. 공동 통치는 겹치는 구간을 유지해. group에는 나라·정치체 등 연표 그룹을, dynasty에는 왕조·계열을 넣어.
+연표의 지역 분류는 대한민국을 한반도, 페르시아를 이란, 수코타이·아유타야·톤부리 왕국을 태국으로 묶어 볼 수 있어. 원래 정치체·왕조·계열은 dynasty와 설명에 구별해 보존해. 로마·동로마·서로마처럼 구분이 필요한 정치체를 근거 없이 같은 계승 구간으로 합치지 마.
 start/end는 숫자이며 start <= end. 기원전은 음수, 연도 0은 사용하지 마. 설명에서 외국 지명은 오늘날 위치, 연도는 동시기 한반도 정보를 자료로 확인할 수 있을 때 함께 적고 모르면 지어내지 마.
 source와 evidence에 실제 첨부 자료 이름과 위치를 보존해. 역사적 사실과 자료의 해석을 구분해. 개인정보나 인증정보는 넣지 마. 결과는 UTF-8 JSON 파일로 제공해.
 다른 JSON을 참조하지 않는 독립형 파일로 작성해. 각 재위 구간은 필수 필드를 모두 포함해. 이 프롬프트에는 예제 JSON이나 실제 데이터 목록을 넣지 않아.`;}

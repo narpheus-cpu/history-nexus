@@ -3,12 +3,18 @@ const root = new URL('../', import.meta.url);
 let html = await readFile(new URL('index.html', root), 'utf8');
 const source = await readFile(new URL('files.js', root), 'utf8');
 const mindSource = await readFile(new URL('mind-layout.js', root), 'utf8');
+const aiSource = await readFile(new URL('ai-help.js', root), 'utf8');
+const historyAI = (await readFile(new URL('prompts/ai-history.txt',root),'utf8')).trimEnd(),mindAI = (await readFile(new URL('prompts/ai-mind.txt',root),'utf8')).trimEnd();
+const aiStart=html.indexOf('const DEFAULT_PROMPT='),aiEnd=html.indexOf('const requiredPrompt=',aiStart);
+if(aiStart<0||aiEnd<0)throw Error('AI template location missing');
+html=html.slice(0,aiStart)+'const DEFAULT_PROMPT='+JSON.stringify(historyAI)+';\nconst DEFAULT_MIND_PROMPT24='+JSON.stringify(mindAI)+';\n'+html.slice(aiEnd);
 const prompts = Object.fromEntries(await Promise.all(['history','mind'].map(async name => [name,await readFile(new URL('prompts/'+name+'.txt',root),'utf8')])));
 const guideStart=html.indexOf('function extractionGuide('),guideEnd=html.indexOf("$('promptJsonBtn').onclick=",guideStart);
 if(guideStart<0||guideEnd<0)throw Error('Generation guide location missing');
 html=html.slice(0,guideStart)+'function extractionGuide(m,online){return '+JSON.stringify(prompts)+"[m==='mind'?'mind':'history'];}\n"+html.slice(guideEnd);
 if (/<\/script/i.test(source)) throw Error('Unexpected closing script tag in file controls source');
 if (/<\/script/i.test(mindSource)) throw Error('Unexpected closing script tag in mind layout source');
+if (/<\/script/i.test(aiSource)) throw Error('Unexpected closing script tag in AI help source');
 const block = '<script id="fileControls09">\n' + source + '\ninit07().then(async()=>{await migrateMindShelf11();syncFileUI09(true);refreshActive();if(mode===\'mind\')mindFit();}).catch(error=>{$(\'status\').textContent=\'초기화 실패(원본 유지): \'+error.message;});\n</script>';
 const mindBlock = '<script id="mindLayout11">\n' + mindSource + '\n</script>';
 if (html.includes('<script id="mindLayout11">')) html = html.replace(/<script id="mindLayout11">[\s\S]*?<\/script>/, () => mindBlock);
@@ -21,5 +27,8 @@ if (html.includes('<script id="fileControls09">')) {
   html = html.replace(call, ".observe(document.querySelector('header'));");
   html = html.replace('</script></body></html>', '</script>' + block + '</body></html>');
 }
+const aiBlock='<script id="aiHelp24">\n'+aiSource+'\n</script>';
+if(html.includes('<script id="aiHelp24">'))html=html.replace(/<script id="aiHelp24">[\s\S]*?<\/script>/,()=>aiBlock);
+else html=html.replace('</body>',aiBlock+'</body>');
 await writeFile(new URL('index.html', root), html);
 console.log('Embedded file controls in the standalone HTML.');
