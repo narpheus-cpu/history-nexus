@@ -9,8 +9,11 @@
 - 지도자: files.js의 mergeRulers10/remoteRulers10/checkRulerShelf10 추가. 기존 data/rulers.json 스키마 유지, 공개 원본 파일 목록에 file_catalog 사용. 로컬은 기존 shelf에 선택적 rulers 배열[{id,name,active,patch}] 추가, 기존 version/key/history/mind 유지. 옛 백업에 rulers가 없어도 허용. 활성 로컬 파일을 온라인 연표와 병합하고 재위 ID 핵심 충돌은 차단, 비활성 원본도 보존.
 - 지도자 관리 UI: 업로드/다운로드/삭제, 샘플 다운로드(기존 샘플 20개 구간 그대로), 생성용 프롬프트 복사·다운로드, 현재 연표 보기, 로컬 사용 체크박스. 업로드는 파일 읽기 세대 보호·독립 구조 검사·명시적 적용. 프롬프트는 첨부 자료/실제 근거 위치·안정 ID·복위 person_id·공동 통치 구간을 명시하며 외부 사실 생성 금지.
 - 지도자 공개 로더가 빈 rulers 배열을 받아들이도록 수정, 수신 JSON 원본/파일 목록을 publishedRulers10에 보관. 마지막 공개 등록 삭제 후 샘플이 되살아나는 회귀 방지. 관련 지도자·재위 그룹/팝업을 활성 데이터로 다시 계산하고 범위 안내 표시.
-- 검사: 기존 check/import/files 통과. 파일 테스트 확장: 공유 ID 보존 삭제, 단절 의존성/목록 밖 원격 변경 차단, 빈 공개본 재업로드, 지도자 기간/ID/중복·복위·구간 중첩, 로컬/온라인 catalog, 빈 rulers 공개본 실제 init06 로드, 옛 백업 호환, 세 컬렉션 백업 및 준비 전 차단.
-- 브라우저 통합/모바일 확인 및 배포 진행 중. 실제 PAT를 사용한 온라인 등록 삭제/지도자 업로드 E2E는 아직 미실시. 원격 대용량 분할과 다중 탭 충돌은 계속 남은 과제.
+- 검사: 기존 check/import/files 통과. 파일 테스트 확장: 공유 ID 보존 삭제, 단절 의존성/목록 밖 원격 변경 차단, 빈 공개본 재업로드, 지도자 기간/ID/중복·복위·구간 중첩, 로컬/온라인 catalog, 빈 rulers 공개본 실제 init06 로드, 옛 백업 호환, 세 컬렉션 백업 및 준비 전 차단. 실제 지도자 적용 핸들러를 가짜 전송/저장으로 실행하여 로컬 저장 시 기존 두 컬렉션 보존, 온라인 저장 시 로컬 파일 미포함 및 SHA 보호 확인.
+- 통합 중 발견/수정: 메뉴 버튼을 아직 문서에 붙이지 않은 컨테이너로 이동한 후 다시 document.getElementById로 찾으면 null이 되어 초기화가 멈춤. 이동 전에 버튼 참조를 보관하도록 수정. 최초 개편 493d4cf 뒤 보정 06d0bf8 배포, Pages 작업 46355230028 success 및 HTTPS 재검증. 현재 PWA 캐시 history-nexus-v08-8.
+- 실제 Edge 확인: 두 모드 설정 버튼의 위치/크기 동일. 로컬 마인드맵 단독 보기 144개/215개 유지, 표시 이름 임시 변경 후 드롭다운 반영 및 원래 이름 복원. 역사 47/47 사건·44 관계 유지. 설정의 세 탭과 공통 백업, 지도자 프롬프트 및 현재 연표 팝업 확인. 390×844 뷰포트에서 탭/버튼/백업 영역이 가로 잘림 없이 표시되고 임시 화면 크기는 복원함.
+- 실제 다운로드 확인: 지도자_연표_샘플.json의 20개 재위 구간, nexus-local-backup.json의 version=1 및 기존 로컬 마인드맵 파일 보존 확인. 지도자 로컬 파일이 없는 기존 스냅샷은 선택적 rulers 필드 없이도 호환. 개인 백업은 공개 저장소에 포함하지 않음.
+- 실제 PAT를 사용한 온라인 등록 삭제/지도자 업로드 E2E, 실제 휴대폰 및 전체 smoke.py는 아직 미실시. 원격 대용량 분할과 다중 탭 충돌은 계속 남은 과제. 배포된 기능과 별개로 이 최종 검사/문서 기록도 저장소에 반영.
 
 ## 이전 추가 — 파일 선택 및 표시 이름 편집
 - 사용자 요청: GitHub의 A.JSON과 로컬의 B.JSON을 개별 선택할 버튼, 업로드된 파일의 이름 편집. 기존에는 범위(온라인/로컬/통합)와 로컬 활성화 체크박스만 존재했고 온라인은 통합본으로 병합되어 원래 파일명을 보존하지 않았음.
@@ -65,7 +68,7 @@
 - data/database.json: schema_version 1, events/relations/sources (47/44/1). 지역 열거형 regionNames, fullRegionOrder. 사건 날짜는 date, start_year, end_year; 일부 기존 start_year 소수점은 배치용 값. 중요도 정수 1~5.
 - data/mindmap.json: schema_version 1, kind mindmap, concepts/relations. history_id/concept_id 선택. 관계 from/to/type/description.
 - data/rulers.json: 재위 구간별 id, name, group, dynasty, start, end, aliases/epithet/person_id/dynasty_parent 선택. 20개 샘플; 연표의 완전성이나 사실 검증을 보장하지 않음.
-- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-6. 앱 scope/id 유지.
+- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-8. 앱 scope/id 유지.
 - README.md: 실행과 배포, 이전 버전 변경사항. 이 문서가 최신 유지보수 기준.
 - tests/smoke.py: Chromium 직접 HTML 로딩과 모의 localStorage의 회귀 테스트. Python playwright 및 Chromium 필요. 실제 원격 접근은 테스트하지 않음.
 

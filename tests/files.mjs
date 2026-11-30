@@ -176,3 +176,30 @@ assert.equal(backups.length,1);
 assert.deepEqual(backups[0].data,copy(sandbox.rulerShelf));
 assert(backups[0].data.rulers.length===1 && backups[0].data.mind.length===1);
 console.log('PASS: safe local/public deletion, dependency and untracked-data guards, ruler validation/catalog/empty reload, old backup compatibility and complete three-collection backup.');
+
+// Exercise the actual ruler apply handler without writing the user's browser or public repository.
+const rulerApplySource = fileSource.slice(fileSource.indexOf('async function applyRulerStage10(){'), fileSource.indexOf('async function deleteRulerFile10(){')).trim();
+assert(rulerApplySource);
+const savedRulerSnapshots = [], rulerRequests = [];
+Object.assign(sandbox, {
+  rulerStage10:copy(sandbox.rulerPatch), rulerStageName10:'선택 연표.json', shelf:copy(snapshot), shelfReady08:true,
+  busy:false, publishedRulers10:copy(rulerSample),
+  applyShelf07:async value=>{run('checkRulerShelf10(incomingRulerSnapshot,rulerSample)');savedRulerSnapshots.push(copy(value));sandbox.shelf=copy(value);},
+  refreshActive:()=>{}, renderRulerManagement10:()=>{},
+  remoteRulers10:async (config,method,body)=>{rulerRequests.push({method,body});return method==='GET'?{encoding:'base64',content:Buffer.from(JSON.stringify(rulerSample)).toString('base64'),sha:'ruler-sha'}:{commit:{sha:'ruler-commit'}};}
+});
+const saveBase=sandbox.applyShelf07;
+sandbox.applyShelf07=async value=>{sandbox.incomingRulerSnapshot=value;await saveBase(value);};
+element('rulerUploadTarget10').value='local';element('rulerUseOnImport10').checked=true;
+run(fileSource.split(/\r?\n/).find(line=>line.startsWith('function rulerRemoteData10(')));
+run(rulerApplySource);await run('applyRulerStage10()');
+assert.equal(savedRulerSnapshots.length,1);
+assert.equal(savedRulerSnapshots[0].rulers[0].name,'선택 연표.json');
+assert.deepEqual(savedRulerSnapshots[0].mind,snapshot.mind);
+assert.equal(rulerRequests.length,0,'Local ruler saves must not contact GitHub');
+element('rulerUploadTarget10').value='online';await run('applyRulerStage10()');
+assert.equal(rulerRequests.length,2);
+assert.equal(rulerRequests[1].body.sha,'ruler-sha');
+assert(!Buffer.from(rulerRequests[1].body.content,'base64').toString().includes('private_b'));
+assert.equal(sandbox.busy,false);
+console.log('PASS: actual ruler local/online apply handlers preserve local collections, isolate public payloads and retain SHA protection.');
