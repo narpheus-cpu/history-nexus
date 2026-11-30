@@ -4,10 +4,13 @@
 ## 최신 수정 — MIND MAP 업로드 적용 버튼
 - 사용자 보고: 마인드맵 JSON 선택 후 `로컬에 적용` 비활성. 최근 7장 추출 JSON으로 재현: 공개 샘플 `m_feudal`과 파일의 `wnf_feudal`이 같은 이름이어서 `동일 개념 후보` 오류 → 신규 개념을 건너뜀 → `rel_wnf_feudal_serfdom`의 연결 끝점까지 누락되어 관계 오류가 연쇄 발생.
 - 수정: `mergeMind`에서 다른 ID의 이름 일치는 경고로 바꾸고 두 개념 및 연결을 모두 보존. 기존 미리보기에 두 ID와 자동 병합하지 않는다는 경고 표시. 같은 ID의 핵심 필드 충돌, 실제 끊어진 연결, 중복 연결, 위험한 JSON 키 차단 유지. 역사 탭 병합 규칙 변경 없음.
-- `sw.js` 캐시를 `history-nexus-v08-2`로 갱신하여 새 코드 수신 유도. DB명·저장 키·스키마·프롬프트 키는 그대로. 기본 데이터 JSON 3개는 변경하지 않음. 개인 책 JSON은 디버깅 입력으로만 사용하며 공개 저장소에 포함하지 않음.
+- `sw.js` 캐시를 `history-nexus-v08-3`로 갱신하여 새 코드 수신 유도. DB명·저장 키·스키마·프롬프트 키는 그대로. 기본 데이터 JSON 3개는 변경하지 않음. 개인 책 JSON은 디버깅 입력으로만 사용하며 공개 저장소에 포함하지 않음.
 - 회귀 검사 추가: `tests/import.mjs`가 실제 앱 병합 함수 및 최종 미리보기 함수를 실행. 동명/다른 ID 추가 및 경고/버튼 활성화, 원본 불변, 재추가 무변경, 추가 해석 보존, 같은 ID 충돌, 잘못된 끝점·중복 연결·위험 키 거절 검사 통과.
 - 개인 JSON 검증: 개념 144개·관계 215개가 모두 유지되고 적용 미리보기 활성화. 기본 검사 `node tests/check.mjs` 통과.
-- 배포 후 브라우저 파일 선택·적용·새로고침 확인 진행 중. 기존 전체 smoke.py, 다중 탭, 장애 주입 및 실제 휴대폰 검증은 아직 미실시.
+- HTTPS 브라우저 검증: 원본 7장 JSON 파일 선택 후 활성화 및 경고 표시, 로컬 적용 성공, IndexedDB 파일 목록의 144개 항목/215개 관계 확인. 새로고침 후 파일 유지, 통합 마인드맵 151개 노드/221개 연결 확인. 로컬 파일은 GitHub에 올리지 않음.
+- 추가 발견 및 수정: 새로고침 직후 비동기 초기화 완료 전에 MIND MAP으로 이동하면 `init07`이 로컬 데이터를 복원한 뒤 역사 화면만 갱신하여 마인드맵이 기존 샘플 7개에 머무름. 탭을 다시 왕복하면 151개가 표시되므로 데이터 손실은 아니었음. 초기화 완료 시 활성 마인드맵의 노드·상세·카메라까지 갱신하도록 수정. 비동기 완료 전에 탭을 바꾸는 회귀 테스트가 수정 전 실패/수정 후 통과.
+- 배포: 최초 기준 커밋 `d75c356`, 동명 개념 업로드 수정 `a73c731`은 GitHub Pages 빌드/배포 success 확인. 초기화 화면 갱신 수정은 이어서 배포 및 검증.
+- 브라우저 파일 선택 자동 API는 확장 프로그램의 file URL 접근 설정 때문에 실패하여, 보안 설정 변경 없이 일반 Windows 파일 선택 창을 사용해 검증. 기존 전체 smoke.py, 다중 탭, 장애 주입 및 실제 휴대폰 검증은 아직 미실시.
 
 ## 최초 인수 및 배포 기록 — 2026-11-30
 - 사용자가 지정한 `History_Nexus_v0.8` 폴더의 WORK_HANDOFF.md, README.md와 실제 코드를 읽고 인수. 원본 폴더는 그대로 보존했고, 작업 사본은 `C:\workspace\history-nexus`.
@@ -35,7 +38,7 @@
 - data/database.json: schema_version 1, events/relations/sources (47/44/1). 지역 열거형 regionNames, fullRegionOrder. 사건 날짜는 date, start_year, end_year; 일부 기존 start_year 소수점은 배치용 값. 중요도 정수 1~5.
 - data/mindmap.json: schema_version 1, kind mindmap, concepts/relations. history_id/concept_id 선택. 관계 from/to/type/description.
 - data/rulers.json: 재위 구간별 id, name, group, dynasty, start, end, aliases/epithet/person_id/dynasty_parent 선택. 20개 샘플; 연표의 완전성이나 사실 검증을 보장하지 않음.
-- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-1. 앱 scope/id 유지.
+- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-3. 앱 scope/id 유지.
 - README.md: 실행과 배포, 이전 버전 변경사항. 이 문서가 최신 유지보수 기준.
 - tests/smoke.py: Chromium 직접 HTML 로딩과 모의 localStorage의 회귀 테스트. Python playwright 및 Chromium 필요. 실제 원격 접근은 테스트하지 않음.
 

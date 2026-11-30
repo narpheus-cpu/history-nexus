@@ -57,6 +57,31 @@ run("staged={schema_version:1,kind:'mindmap',concepts:[],relations:[{id:'bad',fr
 assert.equal(element('localApply').disabled, true);
 assert.equal(element('githubApply').disabled, true);
 console.log('PASS: different-ID same-name import, preview button state and warning, no-op reimport, evidence preservation, core conflicts, broken/duplicate edges and unsafe JSON.');
+// A user can open Mind Map while the async public/local data initialization is still pending.
+// The persisted patch must be rendered after initialization without requiring a second tab switch.
+const initSource = html.slice(html.indexOf('async function init07(){'), html.indexOf('new ResizeObserver(', html.indexOf('async function init07(){'))).trim();
+assert(initSource.startsWith('async function init07(){'));
+let releaseInit;
+let drawCalls = 0;
+const gate = new Promise(resolve => { releaseInit = resolve; });
+const snapshot = { version: 1, history: [], mind: [{ id: 'persisted', name: 'persisted.json', active: true, patch }] };
+Object.assign(sandbox, {
+  init06: () => gate, open07: async () => ({}), idbRead07: async () => clone(snapshot),
+  checkShelf07: () => {}, collect07: (shelf, mode) => mode === 'mind' ? shelf.mind[0].patch : {},
+  installHistory: () => {}, drawMind: () => { drawCalls++; assert(sandbox.localM.concepts.some(c => c.id === 'import_node')); },
+  showMind: () => {}, mindFit: () => {}, focus: () => {},
+  selected: null, mindSelected: 'import_node', shelfReady08: false,
+  localStorage: { getItem: () => null }, console
+});
+run(initSource);
+run("mode='history'");
+const pendingInit = run('init07()');
+run("mode='mind'");
+releaseInit();
+await pendingInit;
+assert.equal(sandbox.shelfReady08, true);
+assert.equal(drawCalls, 1, 'A tab opened during startup must render the restored local concepts');
+console.log('PASS: Mind Map opened during asynchronous initialization renders persisted local data.');
 const fileIndex = process.argv.indexOf('--file');
 if (fileIndex !== -1) {
   assert(process.argv[fileIndex + 1], '--file requires a private JSON path');
