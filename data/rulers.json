@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "kind": "rulers",
+  "sample": true,
+  "notes": "기능 검증용 일부 재위 정보. 별도 역사적 검증 미실시.",
+  "rulers": [
+    {
+      "id": "william1",
+      "name": "윌리엄 1세",
+      "aliases": [
+        "정복왕 윌리엄"
+      ],
+      "epithet": "정복왕",
+      "group": "잉글랜드",
+      "dynasty": "노르만 왕조",
+      "start": 1066,
+      "end": 1087
+    },
+    {
+      "id": "henry2",
+      "name": "헨리 2세",
+      "epithet": "",
+      "group": "잉글랜드",
+      "dynasty": "플랜태저넷 왕조",
+      "start": 1154,
+      "end": 1189
+    },
+    {
+      "id": "edward3",
+      "name": "에드워드 3세",
+      "group": "잉글랜드",
+      "dynasty": "플랜태저넷 왕조",
+      "start": 1327,
+      "end": 1377
+    },
+    {
+      "id": "richard2",
+      "name": "리처드 2세",
+      "group": "잉글랜드",
+      "dynasty": "플랜태저넷 왕조",
+      "start": 1377,
+      "end": 1399
+    },
+    {
+      "id": "henry4",
+      "name": "헨리 4세",
+      "group": "잉글랜드",
+      "dynasty": "랭커스터 왕가",
+      "start": 1399,
+      "end": 1413
+    },
+    {
+      "id": "henry5",
+      "name": "헨리 5세",
+      "group": "잉글랜드",
+      "dynasty": "랭커스터 왕가",
+      "start": 1413,
+      "end": 1422
+    },
+    {
+      "id": "henry6",
+      "name": "헨리 6세",
+      "group": "잉글랜드",
+      "dynasty": "랭커스터 왕가",
+      "start": 1422,
+      "end": 1461
+    },
+    {
+      "id": "henry6b",
+      "name": "헨리 6세",
+      "group": "잉글랜드",
+      "dynasty": "랭커스터 왕가",
+      "start": 1470,
+      "end": 1471
+    },
+    {
+      "id": "philip6",
+      "name": "필리프 6세",
+      "group": "프랑스",
+      "dynasty": "발루아 왕조",
+      "start": 1328,
+      "end": 1350
+    },
+    {
+      "id": "john2",
+      "name": "장 2세",
+      "epithet": "선량왕",
+      "group": "프랑스",
+      "dynasty": "발루아 왕조",
+      "start": 1350,
+      "end": 1364
+    },
+    {
+      "id": "charles5",
+      "name": "샤를 5세",
+      "epithet": "현명왕",
+      "group": "프랑스",
+      "dynasty": "발루아 왕조",
+      "start": 1364,
+      "end": 1380
+    },
+    {
+      "id": "charles6",
+      "name": "샤를 6세",
+      "group": "프랑스",
+      "dynasty": "발루아 왕조",
+      "start": 1380,
+      "end": 1422
+    },
+    {
+      "id": "charles7",
+      "name": "샤를 7세",
+      "epithet": "승리왕",
+      "group": "프랑스",
+      "dynasty": "발루아 왕조",
+      "start": 1422,
+      "end": 1461
+    },
+    {
+      "id": "clement5",
+      "name": "클레멘스 5세",
+      "group": "교황권",
+      "dynasty": "아비뇽 교황청",
+      "start": 1305,
+      "end": 1314
+    },
+    {
+      "id": "gregory11",
+      "name": "그레고리우스 11세",
+      "group": "교황권",
+      "dynasty": "아비뇽·로마 교황청",
+      "start": 1370,
+      "end": 1378
+    },
+    {
+      "id": "urban6",
+      "name": "우르바누스 6세",
+      "group": "교황권",
+      "dynasty": "로마 계열",
+      "start": 1378,
+      "end": 1389
+    },
+    {
+      "id": "clement7",
+      "name": "클레멘스 7세",
+      "group": "교황권",
+      "dynasty": "아비뇽 대립교황 계열",
+      "start": 1378,
+      "end": 1394
+    },
+    {
+      "id": "sejong",
+      "name": "세종",
+      "group": "한반도",
+      "dynasty": "조선 왕조",
+      "start": 1418,
+      "end": 1450
+    },
+    {
+      "id": "munjong",
+      "name": "문종",
+      "group": "한반도",
+      "dynasty": "조선 왕조",
+      "start": 1450,
+      "end": 1452
+    },
+    {
+      "id": "danjong",
+      "name": "단종",
+      "group": "한반도",
+      "dynasty": "조선 왕조",
+      "start": 1452,
+      "end": 1455
+    }
+  ]
+}

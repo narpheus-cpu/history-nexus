@@ -1,0 +1,1312 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "id": "med_norman",
+      "title": "노르만 왕조의 성립",
+      "date": "1066년",
+      "start_year": 1066,
+      "end_year": null,
+      "region": "britain",
+      "importance": 3,
+      "kind": "왕조 변화",
+      "description": "노르망디(오늘날 프랑스 북서부)의 공작 윌리엄이 잉글랜드 왕이 된 뒤에도 프랑스 영지를 보유했다.",
+      "korean_context": "고려 문벌귀족 사회 형성·발전기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 549–576행"
+    },
+    {
+      "id": "med_fief",
+      "title": "잉글랜드 왕가의 프랑스 봉토 보유",
+      "date": "12세기 이후",
+      "start_year": 1150,
+      "end_year": 1337,
+      "region": "france",
+      "importance": 4,
+      "kind": "구조적 배경",
+      "description": "혼인과 상속 등을 통해 잉글랜드 왕가가 프랑스 안의 영지를 보유했다. 왕은 해당 봉토에 관해서 프랑스 왕의 봉신이었으나 잉글랜드 전체가 속국인 것은 아니었다.",
+      "korean_context": "고려 중기에서 후기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 552–576행"
+    },
+    {
+      "id": "med_commerce",
+      "title": "상업 부흥과 인구 증가",
+      "date": "12~13세기",
+      "start_year": 1100,
+      "end_year": 1299,
+      "region": "europe",
+      "importance": 4,
+      "kind": "경제 변화",
+      "description": "상업이 활발해지고 인구와 곡물 수요가 증가했다. 임금노동의 공급도 많아졌다.",
+      "korean_context": "고려 중기~후기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 294–317행"
+    },
+    {
+      "id": "med_land",
+      "title": "한계지 개간과 농업 생산성 압박",
+      "date": "1300년 무렵 이전",
+      "start_year": 1250,
+      "end_year": 1300,
+      "region": "europe",
+      "importance": 4,
+      "kind": "구조적 배경",
+      "description": "척박한 땅까지 경작하면서 단위 면적당 생산량과 방목지가 압박받았다.",
+      "korean_context": "고려 몽골 침입·원 간섭기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 34–79행"
+    },
+    {
+      "id": "med_contraction",
+      "title": "농업경제 수축기",
+      "date": "1300년 무렵 이후",
+      "start_year": 1300,
+      "end_year": null,
+      "region": "europe",
+      "importance": 5,
+      "kind": "경제 변화",
+      "description": "인구 감소와 노동력 부족, 곡물 수요 감소가 나타났다. 곡물 가격은 내려가고 임금은 상대적으로 올랐다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [
+        "B국면"
+      ],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 129–152; 323–345행"
+    },
+    {
+      "id": "med_plague_trade",
+      "title": "흑사병의 교역로 확산",
+      "date": "1346~1348년",
+      "start_year": 1346,
+      "end_year": 1348,
+      "region": "west_asia",
+      "importance": 4,
+      "kind": "질병 확산",
+      "description": "해설은 중앙아시아 기원 가능성을 소개하며 중동과 이탈리아의 교역을 통한 확산을 설명한다. 카파 관련 이야기는 확정하지 않는다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 155–172행"
+    },
+    {
+      "id": "med_plague_italy",
+      "title": "흑사병의 베네치아 도달",
+      "date": "1348년 봄",
+      "start_year": 1348.25,
+      "end_year": null,
+      "region": "italy",
+      "importance": 4,
+      "kind": "질병 확산",
+      "description": "흑사병이 베네치아(오늘날 이탈리아 북동부)에 도달했다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 158–172행"
+    },
+    {
+      "id": "med_plague",
+      "title": "흑사병의 유럽 대유행",
+      "date": "1348~1351년",
+      "start_year": 1348.5,
+      "end_year": 1351,
+      "region": "europe",
+      "importance": 5,
+      "kind": "핵심 사건",
+      "description": "1349년 서유럽 전역, 1351년까지 러시아를 포함한 지역에 피해가 확대되었다. 해설은 유럽 인구 약 3분의 1 사망이라는 추정과 불확실성을 함께 소개한다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [
+        "흑사병",
+        "페스트"
+      ],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 168–218행"
+    },
+    {
+      "id": "med_population",
+      "title": "인구 급감과 노동력 부족",
+      "date": "14세기 중반 이후",
+      "start_year": 1350,
+      "end_year": null,
+      "region": "europe",
+      "importance": 5,
+      "kind": "사회경제 변화",
+      "description": "농촌 경작 인력이 줄고 영주의 농민 확보 경쟁이 심화되었다. 농민의 협상력이 일부 강화되었다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 195–218; 244–265행"
+    },
+    {
+      "id": "med_rent",
+      "title": "직영지 축소와 화폐지대 전환",
+      "date": "14세기 이후",
+      "start_year": 1355,
+      "end_year": null,
+      "region": "europe",
+      "importance": 4,
+      "kind": "제도 변화",
+      "description": "직영지 운영의 수익성이 낮아지자 영주가 토지를 임대하고 지대를 화폐로 받는 방향으로 변화했다. 날짜는 배치용 근사치다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 320–345행"
+    },
+    {
+      "id": "med_manor",
+      "title": "장원제의 약화",
+      "date": "14세기 후반의 변화",
+      "start_year": 1370,
+      "end_year": null,
+      "region": "europe",
+      "importance": 5,
+      "kind": "장기 변화",
+      "description": "농민을 강제로 묶어두던 권력과 직영지 중심 운영 방식이 약해졌다. 지역마다 속도와 정도는 달랐다. 해설의 장기 변화를 묶은 노드다.",
+      "korean_context": "고려 말 정치·사회 변동기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 244–345; 986–995행"
+    },
+    {
+      "id": "med_urban",
+      "title": "도시 경제의 위축",
+      "date": "14세기 중후반",
+      "start_year": 1360,
+      "end_year": null,
+      "region": "europe",
+      "importance": 4,
+      "kind": "경제 변화",
+      "description": "인구와 수요가 감소하며 경쟁, 가격 하락, 공실 증가가 나타났다. 릴(오늘날 프랑스 북부)과 파리의 사례가 소개된다.",
+      "korean_context": "고려 말 정치·사회 변동기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 348–371행"
+    },
+    {
+      "id": "med_guild",
+      "title": "도시 상층의 폐쇄성과 직인 갈등",
+      "date": "14세기 이후",
+      "start_year": 1365,
+      "end_year": null,
+      "region": "europe",
+      "importance": 3,
+      "kind": "사회 변화",
+      "description": "조합 진입과 관직이 제한되고 직인의 신분 상승이 어려워졌다. 해설은 임금 규제와 일자리 경쟁도 설명한다.",
+      "korean_context": "고려 말 정치·사회 변동기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 374–433행"
+    },
+    {
+      "id": "med_fear",
+      "title": "죽음의 공포와 신앙 변화",
+      "date": "14세기 중반 이후",
+      "start_year": 1351,
+      "end_year": null,
+      "region": "europe",
+      "importance": 3,
+      "kind": "문화 변화",
+      "description": "죽음에 대한 공포가 커지고 죽음의 무도와 같은 소재가 나타났다. 개인적인 경건성을 찾는 흐름과도 연결된다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 221–241; 1150–1165행"
+    },
+    {
+      "id": "med_succession",
+      "title": "프랑스 왕위계승 분쟁",
+      "date": "1328년",
+      "start_year": 1328,
+      "end_year": null,
+      "region": "france",
+      "importance": 4,
+      "kind": "정치 사건",
+      "description": "샤를 4세 사망 후 필리프 6세와 잉글랜드 에드워드 3세의 왕위계승 문제가 남았다. 이것만으로 전쟁이 즉시 일어나지는 않았다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 500–521행"
+    },
+    {
+      "id": "med_flanders",
+      "title": "플랑드르 교역 갈등",
+      "date": "14세기 초",
+      "start_year": 1310,
+      "end_year": null,
+      "region": "europe",
+      "importance": 3,
+      "kind": "경제·외교 갈등",
+      "description": "플랑드르(오늘날 벨기에 북부와 프랑스 북부)의 모직물 산업이 잉글랜드 양모에 의존하는 가운데 프랑스의 간섭이 이해관계를 자극했다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 524–544행"
+    },
+    {
+      "id": "med_gascony",
+      "title": "가스코뉴 공작령 몰수",
+      "date": "1337년",
+      "start_year": 1337,
+      "end_year": null,
+      "region": "france",
+      "importance": 4,
+      "kind": "정치 사건",
+      "description": "프랑스 왕이 잉글랜드 왕의 충성 의무를 문제 삼아 가스코뉴(오늘날 프랑스 남서부 일대) 공작령을 몰수했다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 579–604행"
+    },
+    {
+      "id": "med_war",
+      "title": "백년전쟁 발발",
+      "date": "1337년",
+      "start_year": 1337.1,
+      "end_year": 1453,
+      "region": "france",
+      "importance": 5,
+      "kind": "핵심 사건",
+      "description": "가스코뉴 몰수 이후 잉글랜드가 군대를 파견하면서 전쟁이 시작되었다. 전쟁은 휴전과 재개를 반복하며 1453년까지 이어졌다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [
+        "백년전쟁",
+        "100년전쟁"
+      ],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 478–497; 598–604행"
+    },
+    {
+      "id": "med_crecy",
+      "title": "크레시 전투",
+      "date": "1346년",
+      "start_year": 1346,
+      "end_year": null,
+      "region": "france",
+      "importance": 3,
+      "kind": "전투",
+      "description": "크레시(오늘날 프랑스 북부)에서 잉글랜드군이 프랑스군에 승리했다. 해설은 기사 중심 군대의 한계를 강조한다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 635–676행"
+    },
+    {
+      "id": "med_lull",
+      "title": "흑사병과 백년전쟁 소강",
+      "date": "1348년 이후",
+      "start_year": 1349,
+      "end_year": null,
+      "region": "france",
+      "importance": 3,
+      "kind": "전쟁 과정",
+      "description": "흑사병의 충격으로 전쟁이 일시적인 소강 상태에 들어갔다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 679–686행"
+    },
+    {
+      "id": "med_poitiers",
+      "title": "푸아티에 전투",
+      "date": "1356년",
+      "start_year": 1356,
+      "end_year": null,
+      "region": "france",
+      "importance": 3,
+      "kind": "전투",
+      "description": "푸아티에(오늘날 프랑스 서부)에서 프랑스가 패하고 국왕 장이 포로가 되었다.",
+      "korean_context": "고려 말 정치·사회 변동기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 679–710행"
+    },
+    {
+      "id": "med_bretigny",
+      "title": "브레티니 조약",
+      "date": "1360년",
+      "start_year": 1360,
+      "end_year": null,
+      "region": "france",
+      "importance": 3,
+      "kind": "외교 사건",
+      "description": "프랑스가 상당한 영토에 관한 잉글랜드의 권리를 인정했다.",
+      "korean_context": "고려 말 정치·사회 변동기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 707–718행"
+    },
+    {
+      "id": "med_agincourt",
+      "title": "아쟁쿠르 전투",
+      "date": "1415년",
+      "start_year": 1415,
+      "end_year": null,
+      "region": "france",
+      "importance": 4,
+      "kind": "전투",
+      "description": "아쟁쿠르(오늘날 프랑스 북부)에서 프랑스군은 잉글랜드군에게 다시 패배했다.",
+      "korean_context": "조선 태종 재위",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 723–773행"
+    },
+    {
+      "id": "med_troyes",
+      "title": "트루아 조약",
+      "date": "1420년",
+      "start_year": 1420,
+      "end_year": null,
+      "region": "france",
+      "importance": 4,
+      "kind": "외교 사건",
+      "description": "트루아(오늘날 프랑스 북동부)에서 체결된 조약은 프랑스 세자의 계승권을 배제하고 양국 왕위의 결합을 추진했다.",
+      "korean_context": "조선 세종 재위",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 776–794행"
+    },
+    {
+      "id": "med_joan",
+      "title": "잔 다르크의 활동과 오를레앙 탈환",
+      "date": "1429년 무렵",
+      "start_year": 1429,
+      "end_year": null,
+      "region": "france",
+      "importance": 4,
+      "kind": "전쟁 과정",
+      "description": "잔 다르크의 등장은 프랑스군의 사기를 높였고 오를레앙(오늘날 프랑스 중부) 등지의 탈환과 샤를의 대관식으로 이어졌다.",
+      "korean_context": "조선 세종 재위",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 821–876행"
+    },
+    {
+      "id": "med_charles",
+      "title": "샤를 7세 랭스 대관식",
+      "date": "1429년 7월",
+      "start_year": 1429.5,
+      "end_year": null,
+      "region": "france",
+      "importance": 4,
+      "kind": "정치 사건",
+      "description": "샤를이 랭스(오늘날 프랑스 북동부)에서 대관식을 치렀다.",
+      "korean_context": "조선 세종 재위",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 868–876행"
+    },
+    {
+      "id": "med_arras",
+      "title": "아라스 조약",
+      "date": "1435년",
+      "start_year": 1435,
+      "end_year": null,
+      "region": "france",
+      "importance": 4,
+      "kind": "외교 사건",
+      "description": "아라스(오늘날 프랑스 북부)에서 샤를 7세와 부르고뉴 공작이 화해하여 잉글랜드와의 전쟁에 집중할 수 있게 되었다.",
+      "korean_context": "조선 세종 재위",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 907–926행"
+    },
+    {
+      "id": "med_tax",
+      "title": "전쟁 조세의 항구화",
+      "date": "1360년 이후",
+      "start_year": 1360,
+      "end_year": null,
+      "region": "france",
+      "importance": 4,
+      "kind": "제도 변화",
+      "description": "전쟁 비용을 위한 임시 과세가 반복되면서 지속적인 과세 체제로 변화했다는 해설이다.",
+      "korean_context": "고려 말 정치·사회 변동기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1358–1387행"
+    },
+    {
+      "id": "med_bureau",
+      "title": "징세 관료제의 발전",
+      "date": "14세기 말",
+      "start_year": 1390,
+      "end_year": null,
+      "region": "france",
+      "importance": 4,
+      "kind": "제도 변화",
+      "description": "삼부회와 징수 담당자에 관한 갈등 속에서 징세 업무가 제도화되고 징세원이 관료화되었다.",
+      "korean_context": "고려 말 정치·사회 변동기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1390–1409행"
+    },
+    {
+      "id": "med_military",
+      "title": "기사 중심 군대의 한계와 용병 문제",
+      "date": "14~15세기",
+      "start_year": 1420,
+      "end_year": null,
+      "region": "france",
+      "importance": 4,
+      "kind": "군사 변화",
+      "description": "반복된 패전으로 기사 중심 군대의 한계가 드러났고, 용병의 실업과 약탈도 치안 문제를 만들었다. 대표 배치 시점은 아쟁쿠르 이후로 정했다.",
+      "korean_context": "조선 전기 국가체제 정비기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1292–1341행"
+    },
+    {
+      "id": "med_army",
+      "title": "프랑스 칙령군 창설",
+      "date": "1445년",
+      "start_year": 1445,
+      "end_year": null,
+      "region": "france",
+      "importance": 5,
+      "kind": "제도 변화",
+      "description": "샤를 7세가 국왕에게 급료를 받는 상비군을 창설했다. 봉신 소집에 대한 의존을 줄이고 치안 및 영토 회복에 활용했다.",
+      "korean_context": "조선 세종 재위",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1324–1355행"
+    },
+    {
+      "id": "med_endwar",
+      "title": "백년전쟁 종결",
+      "date": "1453년",
+      "start_year": 1453,
+      "end_year": null,
+      "region": "france",
+      "importance": 5,
+      "kind": "핵심 사건",
+      "description": "프랑스가 영토를 회복하고 잉글랜드는 칼레(오늘날 프랑스 북부 항구)를 제외한 프랑스 영토를 잃었다.",
+      "korean_context": "조선 단종 재위",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 929–956; 1246–1265행"
+    },
+    {
+      "id": "med_state",
+      "title": "중앙집권적 국가 형성",
+      "date": "15세기 중후반",
+      "start_year": 1455,
+      "end_year": null,
+      "region": "europe",
+      "importance": 5,
+      "kind": "장기 변화",
+      "description": "영토의 통합, 관료제, 상비군, 조세제도, 공동체 의식이 성장하며 강력한 왕정으로 향하는 흐름이 나타났다. 대표 배치 시점은 전쟁 종결 이후다.",
+      "korean_context": "조선 전기 국가체제 정비기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1210–1243; 1261–1289; 1390–1409행"
+    },
+    {
+      "id": "med_avignon",
+      "title": "교황청의 아비뇽 이전",
+      "date": "14세기 초",
+      "start_year": 1310,
+      "end_year": null,
+      "region": "france",
+      "importance": 4,
+      "kind": "교회 사건",
+      "description": "클레멘스 5세가 프랑스 왕의 후원을 받은 뒤 교황청이 아비뇽(오늘날 프랑스 남부)으로 옮겨갔다. 해설은 교황의 독립성 약화를 강조한다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1055–1078행"
+    },
+    {
+      "id": "med_rome",
+      "title": "교황청의 로마 복귀",
+      "date": "1377년",
+      "start_year": 1377,
+      "end_year": null,
+      "region": "italy",
+      "importance": 4,
+      "kind": "교회 사건",
+      "description": "그레고리우스 11세가 로마(오늘날 이탈리아 중부의 수도)로 교황청을 옮겼다.",
+      "korean_context": "고려 말 정치·사회 변동기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1081–1086행"
+    },
+    {
+      "id": "med_schism",
+      "title": "서방 교회의 대분열",
+      "date": "1378년",
+      "start_year": 1378,
+      "end_year": null,
+      "region": "italy",
+      "importance": 5,
+      "kind": "핵심 사건",
+      "description": "교황 선거의 정당성 문제로 로마와 아비뇽에 각각 교황을 주장하는 인물이 등장했다.",
+      "korean_context": "고려 말 정치·사회 변동기",
+      "aliases": [
+        "교회의 대분열",
+        "교황 대분열"
+      ],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1084–1114행"
+    },
+    {
+      "id": "med_pisa",
+      "title": "피사 공의회",
+      "date": "1409년",
+      "start_year": 1409,
+      "end_year": null,
+      "region": "italy",
+      "importance": 4,
+      "kind": "교회 사건",
+      "description": "피사(오늘날 이탈리아 중부)에서 분열을 해결하려 새 교황을 선출했으나 기존 두 교황도 물러나지 않았다.",
+      "korean_context": "조선 태종 재위",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1117–1147행"
+    },
+    {
+      "id": "med_church",
+      "title": "교황 권위 약화와 개인적 경건성",
+      "date": "14세기 후반~15세기 초",
+      "start_year": 1410,
+      "end_year": null,
+      "region": "europe",
+      "importance": 4,
+      "kind": "종교 변화",
+      "description": "교회의 내부 갈등과 역병의 공포 속에 개인적 영성 및 교회 비판이 성장했다. 대표 배치 시점은 피사 공의회 이후다.",
+      "korean_context": "조선 전기 국가체제 정비기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1145–1187행"
+    },
+    {
+      "id": "med_hus",
+      "title": "후스 처형과 교회 비판의 지속",
+      "date": "1415년",
+      "start_year": 1415,
+      "end_year": null,
+      "region": "central_europe",
+      "importance": 4,
+      "kind": "종교 사건",
+      "description": "후스(오늘날 체코 지역의 종교개혁 선구자)가 이단으로 몰려 처형되었으나 비판은 사라지지 않았다.",
+      "korean_context": "조선 태종 재위",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1168–1187행"
+    },
+    {
+      "id": "med_reform",
+      "title": "후대 종교개혁의 배경 형성",
+      "date": "15세기 이후의 영향",
+      "start_year": 1450,
+      "end_year": null,
+      "region": "europe",
+      "importance": 4,
+      "kind": "장기 변화",
+      "description": "해설은 종교적 개인주의와 교회의 개혁 실패를 후대 종교개혁의 배경으로 해석한다. 실제 종교개혁 발발 연도는 이 자료에 제시되지 않아 노드에 추가하지 않았다.",
+      "korean_context": "조선 전기 국가체제 정비기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1150–1187행"
+    },
+    {
+      "id": "med_crusade",
+      "title": "제4차 십자군의 콘스탄티노폴리스 함락",
+      "date": "1204년",
+      "start_year": 1204,
+      "end_year": null,
+      "region": "byzantium",
+      "importance": 5,
+      "kind": "핵심 사건",
+      "description": "콘스탄티노폴리스(오늘날 튀르키예 이스탄불)가 제4차 십자군에 점령되고 라틴 제국이 세워졌다.",
+      "korean_context": "고려 무신정권기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1428–1449행"
+    },
+    {
+      "id": "med_nicaea",
+      "title": "니카이아 제국의 형성",
+      "date": "1204년 이후",
+      "start_year": 1204.5,
+      "end_year": null,
+      "region": "byzantium",
+      "importance": 3,
+      "kind": "국가 형성",
+      "description": "밀려난 비잔티움 세력이 니카이아(오늘날 튀르키예 북서부)에서 제국의 계승을 주장했다.",
+      "korean_context": "고려 무신정권기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1443–1449행"
+    },
+    {
+      "id": "med_restore",
+      "title": "콘스탄티노폴리스 재탈환",
+      "date": "1261년",
+      "start_year": 1261,
+      "end_year": null,
+      "region": "byzantium",
+      "importance": 4,
+      "kind": "정치 사건",
+      "description": "미카일 8세가 수도를 되찾았으나 이전의 제국 역량은 회복되지 못했다.",
+      "korean_context": "고려 강화도 천도 및 몽골 항쟁기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1452–1469행"
+    },
+    {
+      "id": "med_weak",
+      "title": "비잔티움 제국의 약화",
+      "date": "14세기 중반",
+      "start_year": 1350,
+      "end_year": null,
+      "region": "byzantium",
+      "importance": 4,
+      "kind": "구조적 배경",
+      "description": "영토 상실과 내부 권력 다툼으로 제국의 통일성과 지배력이 약해졌다.",
+      "korean_context": "고려 후기 원 간섭기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1463–1473행"
+    },
+    {
+      "id": "med_ottoman",
+      "title": "오스만 세력의 발칸 진출",
+      "date": "14세기 후반",
+      "start_year": 1370,
+      "end_year": null,
+      "region": "west_asia",
+      "importance": 4,
+      "kind": "정치 변화",
+      "description": "소아시아(오늘날 튀르키예의 아나톨리아 반도)의 오스만 세력이 발칸(유럽 남동부)으로 확대되었다.",
+      "korean_context": "고려 말 정치·사회 변동기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1471–1473행"
+    },
+    {
+      "id": "med_fall",
+      "title": "콘스탄티노폴리스 함락",
+      "date": "1453년 5월 29일",
+      "start_year": 1453.4,
+      "end_year": null,
+      "region": "byzantium",
+      "importance": 5,
+      "kind": "핵심 사건",
+      "description": "메흐메드 2세가 콘스탄티노폴리스를 정복하여 비잔티움 제국의 정치적 역사가 끝났다.",
+      "korean_context": "조선 단종 재위",
+      "aliases": [
+        "동로마 제국 멸망",
+        "비잔티움 제국 멸망"
+      ],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1480–1508행"
+    },
+    {
+      "id": "med_moscow",
+      "title": "모스크바의 제3의 로마 계승 의식",
+      "date": "1453년 이후",
+      "start_year": 1470,
+      "end_year": null,
+      "region": "east_europe",
+      "importance": 4,
+      "kind": "상징적 계승",
+      "description": "모스크바(오늘날 러시아 수도)의 이반 3세가 비잔티움 황실과 혼인하고 상징과 관습을 받아들였다는 해설이다. 배치 연도는 근사치다.",
+      "korean_context": "조선 전기 국가체제 정비기",
+      "aliases": [],
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1511–1531행"
+    }
+  ],
+  "relations": [
+    {
+      "id": "med_rel_norman_fief",
+      "from": "med_norman",
+      "to": "med_fief",
+      "type": "background",
+      "description": "잉글랜드 왕이 프랑스 영지를 동시에 보유하는 봉건적 관계의 역사적 출발점 중 하나였다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 549–576행"
+    },
+    {
+      "id": "med_rel_commerce_land",
+      "from": "med_commerce",
+      "to": "med_land",
+      "type": "indirect",
+      "description": "인구 증가에 대응한 개간이 척박한 토지까지 확대되었다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 37–57; 297–301행"
+    },
+    {
+      "id": "med_rel_land_contraction",
+      "from": "med_land",
+      "to": "med_contraction",
+      "type": "background",
+      "description": "농업 생산성 압박과 부양 인구 증가가 장기적인 수축의 배경이 되었다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 53–91; 150–152행"
+    },
+    {
+      "id": "med_rel_contraction_rent",
+      "from": "med_contraction",
+      "to": "med_rent",
+      "type": "direct",
+      "description": "곡물 가격 하락과 임금 상승이 영주 직영지 운영의 수익성을 낮추었다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 323–345행"
+    },
+    {
+      "id": "med_rel_plague_trade_plague_italy",
+      "from": "med_plague_trade",
+      "to": "med_plague_italy",
+      "type": "direct",
+      "description": "해설은 중동과 이탈리아의 교역을 질병 확산 통로로 설명한다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 158–172행"
+    },
+    {
+      "id": "med_rel_plague_italy_plague",
+      "from": "med_plague_italy",
+      "to": "med_plague",
+      "type": "indirect",
+      "description": "베네치아 도달은 유럽 확산 과정의 한 단계다. 유일한 유입 경로라고 단정하지 않는다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 168–172행"
+    },
+    {
+      "id": "med_rel_plague_population",
+      "from": "med_plague",
+      "to": "med_population",
+      "type": "direct",
+      "description": "대유행은 기존 인구 수축과 노동력 부족을 크게 심화했다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 195–218; 247–265행"
+    },
+    {
+      "id": "med_rel_population_rent",
+      "from": "med_population",
+      "to": "med_rent",
+      "type": "direct",
+      "description": "일손 부족과 농민의 협상력 변화가 직영지 운영을 어렵게 했다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 247–265; 323–345행"
+    },
+    {
+      "id": "med_rel_rent_manor",
+      "from": "med_rent",
+      "to": "med_manor",
+      "type": "direct",
+      "description": "직영지 임대 및 화폐지대로의 전환은 강제 노동 중심 장원 운영의 약화로 이어졌다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 337–345; 993–995행"
+    },
+    {
+      "id": "med_rel_population_urban",
+      "from": "med_population",
+      "to": "med_urban",
+      "type": "direct",
+      "description": "농촌 잉여와 도시 소비자의 감소가 도시 수요와 경제를 위축시켰다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 348–371행"
+    },
+    {
+      "id": "med_rel_urban_guild",
+      "from": "med_urban",
+      "to": "med_guild",
+      "type": "indirect",
+      "description": "도시의 위기와 경쟁 속에서 상층의 폐쇄성 및 직인의 어려움이 두드러졌다는 해설의 종합이다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 374–433행"
+    },
+    {
+      "id": "med_rel_plague_fear",
+      "from": "med_plague",
+      "to": "med_fear",
+      "type": "direct",
+      "description": "대규모 죽음이 공포와 죽음의 무도 같은 문화적 표현에 영향을 주었다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 221–241행"
+    },
+    {
+      "id": "med_rel_fief_gascony",
+      "from": "med_fief",
+      "to": "med_gascony",
+      "type": "background",
+      "description": "봉토에 대한 충성 의무를 둘러싼 갈등이 몰수의 근본 배경이었다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 579–604행"
+    },
+    {
+      "id": "med_rel_succession_war",
+      "from": "med_succession",
+      "to": "med_war",
+      "type": "indirect",
+      "description": "왕위계승 논쟁은 전쟁의 한 요인이었지만 즉시 전쟁을 일으키지는 않았다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 500–521; 542–544행"
+    },
+    {
+      "id": "med_rel_flanders_war",
+      "from": "med_flanders",
+      "to": "med_war",
+      "type": "indirect",
+      "description": "모직물 교역 및 지역 지배 이해관계가 양국 갈등을 증폭했다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 524–544행"
+    },
+    {
+      "id": "med_rel_gascony_war",
+      "from": "med_gascony",
+      "to": "med_war",
+      "type": "direct",
+      "description": "가스코뉴 몰수에 대한 잉글랜드의 군사 대응이 전쟁 발발로 이어졌다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 598–604행"
+    },
+    {
+      "id": "med_rel_war_crecy",
+      "from": "med_war",
+      "to": "med_crecy",
+      "type": "indirect",
+      "description": "백년전쟁의 진행 중 발생한 주요 전투로서 전쟁이라는 상황이 전제였다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 635–648행"
+    },
+    {
+      "id": "med_rel_plague_lull",
+      "from": "med_plague",
+      "to": "med_lull",
+      "type": "direct",
+      "description": "해설은 흑사병으로 전쟁이 일시 소강 상태에 들어갔다고 설명한다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 679–686행"
+    },
+    {
+      "id": "med_rel_poitiers_bretigny",
+      "from": "med_poitiers",
+      "to": "med_bretigny",
+      "type": "direct",
+      "description": "푸아티에 패배와 국왕 포로라는 타격 뒤 프랑스는 영토 권리를 양보했다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 707–718행"
+    },
+    {
+      "id": "med_rel_agincourt_troyes",
+      "from": "med_agincourt",
+      "to": "med_troyes",
+      "type": "indirect",
+      "description": "패배 이후 부르고뉴 쪽으로 정치적 실권이 이동하며 조약 체결의 여건이 마련되었다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 776–786행"
+    },
+    {
+      "id": "med_rel_joan_charles",
+      "from": "med_joan",
+      "to": "med_charles",
+      "type": "direct",
+      "description": "잔의 활동으로 사기가 높아지고 랭스 대관식이 실현되었다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 853–876행"
+    },
+    {
+      "id": "med_rel_arras_endwar",
+      "from": "med_arras",
+      "to": "med_endwar",
+      "type": "indirect",
+      "description": "부르고뉴와 화해하여 프랑스가 잉글랜드와의 전쟁에 집중할 수 있었다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 907–926; 954–956행"
+    },
+    {
+      "id": "med_rel_war_tax",
+      "from": "med_war",
+      "to": "med_tax",
+      "type": "direct",
+      "description": "전쟁 비용을 충당하기 위한 반복적 과세가 지속적인 조세제도로 변화했다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1358–1387행"
+    },
+    {
+      "id": "med_rel_tax_bureau",
+      "from": "med_tax",
+      "to": "med_bureau",
+      "type": "direct",
+      "description": "지속적인 징세 업무가 전문화되고 징세원이 관료로 발전했다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1390–1409행"
+    },
+    {
+      "id": "med_rel_crecy_military",
+      "from": "med_crecy",
+      "to": "med_military",
+      "type": "indirect",
+      "description": "반복된 패전은 기사 중심 군대의 한계를 드러냈다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1292–1327행"
+    },
+    {
+      "id": "med_rel_poitiers_military",
+      "from": "med_poitiers",
+      "to": "med_military",
+      "type": "indirect",
+      "description": "반복된 패전은 기사 중심 군대의 한계를 드러냈다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1292–1327행"
+    },
+    {
+      "id": "med_rel_agincourt_military",
+      "from": "med_agincourt",
+      "to": "med_military",
+      "type": "indirect",
+      "description": "반복된 패전은 기사 중심 군대의 한계를 드러냈다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1292–1327행"
+    },
+    {
+      "id": "med_rel_military_army",
+      "from": "med_military",
+      "to": "med_army",
+      "type": "direct",
+      "description": "용병의 불안정성과 치안 문제를 해결하기 위해 국왕이 상비군을 조직했다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1324–1355행"
+    },
+    {
+      "id": "med_rel_army_state",
+      "from": "med_army",
+      "to": "med_state",
+      "type": "direct",
+      "description": "국왕이 지속적인 무력을 직접 동원할 수 있는 체제를 확보했다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1341–1355; 1405–1409행"
+    },
+    {
+      "id": "med_rel_bureau_state",
+      "from": "med_bureau",
+      "to": "med_state",
+      "type": "direct",
+      "description": "징세 관료와 행정기구가 왕정의 조직적 통치에 기여했다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1390–1409행"
+    },
+    {
+      "id": "med_rel_endwar_state",
+      "from": "med_endwar",
+      "to": "med_state",
+      "type": "indirect",
+      "description": "영토 경계가 뚜렷해지고 나라에 대한 공동체 의식이 성장했다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1261–1289행"
+    },
+    {
+      "id": "med_rel_joan_state",
+      "from": "med_joan",
+      "to": "med_state",
+      "type": "indirect",
+      "description": "해설은 잔의 활동을 공동체와 국왕을 위한 전쟁이라는 인식의 성장과 연결한다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1268–1289행"
+    },
+    {
+      "id": "med_rel_avignon_schism",
+      "from": "med_avignon",
+      "to": "med_schism",
+      "type": "background",
+      "description": "교황청 이전과 프랑스 추기경 중심의 구성은 이후 로마 복귀와 분열의 제도적 배경이었다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1055–1114행"
+    },
+    {
+      "id": "med_rel_rome_schism",
+      "from": "med_rome",
+      "to": "med_schism",
+      "type": "indirect",
+      "description": "로마 복귀 후 후임 교황 선거를 둘러싼 정당성 갈등이 분열로 이어졌다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1084–1114행"
+    },
+    {
+      "id": "med_rel_schism_pisa",
+      "from": "med_schism",
+      "to": "med_pisa",
+      "type": "direct",
+      "description": "교황 둘의 대립을 해결하기 위해 피사 공의회가 개최되었다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1117–1147행"
+    },
+    {
+      "id": "med_rel_pisa_church",
+      "from": "med_pisa",
+      "to": "med_church",
+      "type": "direct",
+      "description": "세 교황이 공존하게 되면서 교황 권위와 교회에 대한 신뢰가 약해졌다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1135–1165행"
+    },
+    {
+      "id": "med_rel_fear_church",
+      "from": "med_fear",
+      "to": "med_church",
+      "type": "indirect",
+      "description": "역병에 따른 공포와 교회의 혼란이 개인적 신앙의 강조에 기여했다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1150–1165행"
+    },
+    {
+      "id": "med_rel_church_reform",
+      "from": "med_church",
+      "to": "med_reform",
+      "type": "background",
+      "description": "해설은 개인적 경건성과 교회 개혁 실패를 후대 종교개혁의 배경으로 본다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1150–1187행"
+    },
+    {
+      "id": "med_rel_hus_reform",
+      "from": "med_hus",
+      "to": "med_reform",
+      "type": "indirect",
+      "description": "후스 처형 이후에도 교회 비판 운동이 계속되었다는 해설에 따른 연결이다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1168–1187행"
+    },
+    {
+      "id": "med_rel_crusade_nicaea",
+      "from": "med_crusade",
+      "to": "med_nicaea",
+      "type": "direct",
+      "description": "수도 함락으로 밀려난 세력이 별도의 계승 국가를 형성했다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1443–1449행"
+    },
+    {
+      "id": "med_rel_crusade_weak",
+      "from": "med_crusade",
+      "to": "med_weak",
+      "type": "background",
+      "description": "수도 점령과 영토 분할이 장기적인 제국 약화의 배경이었다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1428–1469행"
+    },
+    {
+      "id": "med_rel_weak_fall",
+      "from": "med_weak",
+      "to": "med_fall",
+      "type": "background",
+      "description": "영토 축소와 내부 갈등으로 제국의 방어 기반이 약해진 상태였다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1463–1473; 1483–1508행"
+    },
+    {
+      "id": "med_rel_ottoman_fall",
+      "from": "med_ottoman",
+      "to": "med_fall",
+      "type": "indirect",
+      "description": "오스만 세력의 발칸 확장이 비잔티움 영토 축소와 정복의 배경이 되었다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1471–1473; 1483–1508행"
+    },
+    {
+      "id": "med_rel_fall_moscow",
+      "from": "med_fall",
+      "to": "med_moscow",
+      "type": "indirect",
+      "description": "제국 멸망 이후 모스크바가 비잔티움의 상징적 유산을 계승하려는 흐름이 나타났다.",
+      "sources": [
+        "west_history_2022_ch09_commentary"
+      ],
+      "evidence": "첨부 해설 1511–1531행"
+    }
+  ],
+  "sources": [
+    {
+      "id": "west_history_2022_ch09_commentary",
+      "title": "서양사 강좌 9장 중세 사회의 위기와 변화 (첨부 해설)",
+      "author": "박윤덕 외 (원저)",
+      "locator": "2022 아카넷 원저 기반 해설 TXT, 1–1545행"
+    }
+  ]
+}
