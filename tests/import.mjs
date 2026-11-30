@@ -15,6 +15,7 @@ vm.createContext(sandbox);
 const selected = lines.filter(line => /^function (stable|keepVariant|assertSafeData08|mergeMind|parts|preview06)\(/.test(line) || /^const norm=/.test(line) || /^const previewBase07=/.test(line));
 vm.runInContext(selected.join('\n'), sandbox);
 vm.runInContext((await readFile(new URL('../mind-layout.js', import.meta.url), 'utf8')).split('// UI integration.')[0], sandbox);
+vm.runInContext((await readFile(new URL('../files.js', import.meta.url), 'utf8')).split('// UI integration.')[0], sandbox);
 const run = expression => vm.runInContext(expression, sandbox);
 const clone = value => JSON.parse(JSON.stringify(value));
 const base = { schema_version: 1, kind: 'mindmap', concepts: [{ id: 'base_node', title: '공통 이름', description: '기존 설명', category: '기존 분류', evidence: '기존 근거' }], relations: [] };

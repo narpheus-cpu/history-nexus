@@ -1,5 +1,54 @@
 // File catalog helpers. Existing aggregate arrays and browser-local snapshots remain authoritative.
 'use strict';
+// One contract for generation, chronology review and import diagnostics. No date is rewritten.
+const HISTORY_CONTRACT22={required:['id','title','start_year','region','importance','description'],precision:['exact','approximate','unknown'],temporalKinds:['point','period','open']};
+function historyDateInfo22(event){
+  let label=typeof event?.date==='string'?event.date:'',precision=event?.date_precision;
+  if(!precision)precision=/미상|불명|미확정|알 수 없|불확실/.test(label)?'unknown':/근사|추정|무렵|대략|전후|초반|중반|후반|전반|\d+\s*세기|\d{2,}\s*년대|(?:년|월|일)\s*경/.test(label)?'approximate':'exact';
+  let kind=event?.temporal_kind||(event?.end_year!=null?'period':/이후|부터/.test(label)?'open':'point');
+  return {precision,kind};
+}
+function historyTimeReview22(from,to,type){
+  if(!from||!to||!(from.start_year>(to.end_year??to.start_year)))return null;
+  let a=historyDateInfo22(from),b=historyDateInfo22(to);
+  if(a.precision!=='exact'||b.precision!=='exact')return 'approximate';
+  if(to.end_year==null&&b.kind!=='point')return 'open';
+  return 'error';
+}
+function historyContractText22(){return '[검증 계약]\n새 사건 필수 필드: '+HISTORY_CONTRACT22.required.join(', ')+'. 기존 사건에 없는 ID를 보강 전용으로 쓰지 마. 기존 ID를 참조하려면 실제 업로드 대상에 그 기반 데이터가 설치되어 있어야 해. 다른 파일의 ID에 의존하면 그 파일을 먼저 적용하거나, 참조 자료에서 확인된 필수 필드와 출처를 포함하는 독립형 업데이트로 작성해. 없는 내용을 추정해서 채우지 마.\n날짜 정확도는 선택 필드 date_precision에 '+HISTORY_CONTRACT22.precision.join('/')+' 중 하나로 기록할 수 있어. exact는 확정 시기, approximate는 근사 배치 연대, unknown은 시기 미확정이야. 선택 필드 temporal_kind는 '+HISTORY_CONTRACT22.temporalKinds.join('/')+' 중 하나이며 각각 시점/기간/종료 미정 과정을 뜻해. 종료 연도가 확인되면 end_year를 기록해. 근사 배치 연도를 확정 시점으로 단정하지 마. 구버전 파일은 date의 근사·세기·년대·이후/부터 표현도 호환 인식해. 확정된 시점/종료 기간보다 늦은 원인은 오류, 근사 시기나 열린 기간의 선후관계는 근거 확인 주의로 구분해. 검사를 통과시키기 위해 연도나 관계 유형을 임의로 바꾸지 마.\n보강 전용 항목은 같은 대상의 기존 ID가 실제 참조 JSON에 있을 때만 작성해. 온라인 업로드는 온라인 기반 데이터만 참조하고, 로컬에만 있는 자료가 GitHub에 자동 전송된다고 가정하지 마.';}
+function importDependencies22(base,patch,m){
+  let node=m==='mind'?'concepts':'events',fields=m==='mind'?['id','title','description']:HISTORY_CONTRACT22.required,missing=[];
+  if(!Array.isArray(patch?.[node])||!Array.isArray(patch?.relations))return missing;
+  let known=new Set((base[node]||[]).map(row=>row.id)),provided=new Set(patch[node].filter(row=>row&&fields.every(key=>row[key]!==undefined&&row[key]!==null)).map(row=>row.id));
+  for(let row of patch[node])if(row&&validID(row.id)&&!known.has(row.id)&&!provided.has(row.id))missing.push({id:row.id,fields:fields.filter(key=>row[key]===undefined||row[key]===null)});
+  for(let row of patch.relations)for(let id of [row?.from,row?.to])if(validID(id)&&!known.has(id)&&!provided.has(id)&&!missing.some(item=>item.id===id))missing.push({id,fields:['참조 끝점']});
+  return missing;
+}
+function inspectImport22(m,published,local,patch,target,ready=true,working=false){
+  let report={errors:[],warnings:[],changes:[],counts:{},dependencies:[],canApply:false};
+  try{
+    if(!ready)throw Error('저장소 준비 중 또는 준비 실패. 원본 보호를 위해 적용할 수 없어.');
+    if(working)throw Error('다른 저장 작업이 진행 중이야. 완료 후 다시 검사해.');
+    if(!patch)throw Error('JSON 파일을 선택해.');
+    if((m==='mind'&&Array.isArray(patch.events))||(m==='history'&&patch.kind==='mindmap'))throw Error('현재 탭과 JSON 종류가 달라. HISTORY NEXUS/MIND MAP 탭을 확인해.');
+    let mergeData=m==='mind'?mergeMind:merge,base=published;
+    if(target!=='online'){let current=mergeData(published,local);if(current.errors.length)throw Error('현재 로컬 기반 데이터 충돌: '+current.errors.join(' / '));base=current.out;}
+    report.dependencies=importDependencies22(base,patch,m);
+    let result=mergeData(base,patch);report.counts=result.counts;report.warnings=[...new Set(result.warnings||[])];report.errors=[...new Set(result.errors||[])];
+    if(report.dependencies.length){let ids=new Set(report.dependencies.map(item=>item.id)),cascades=new Set(report.dependencies.map(item=>'사건 필수항목 오류: '+item.id));for(let row of patch.relations)if(ids.has(row?.from)||ids.has(row?.to))cascades.add('관계 오류 '+row.id);report.errors=report.errors.filter(text=>!cascades.has(text));report.errors.unshift('기반 데이터 누락 '+ids.size+'개: '+[...ids].join(', ')+'\n보강 대상이 현재 '+(target==='online'?'온라인':'온라인+활성 로컬')+' 데이터에 없어. 해당 기반 JSON을 먼저 적용하거나, 실제 참조 자료로 필수 필드를 완성해.');}
+    for(let key of m==='mind'?['concepts','relations']:['sources','events','relations']){let old=new Map((base[key]||[]).map(row=>[row.id,row]));for(let row of result.out[key]||[])if(!old.has(row.id))report.changes.push('추가: '+(row.title||row.id));else if(stable(old.get(row.id))!==stable(row))report.changes.push('보강: '+(row.title||row.id));}
+    report.canApply=report.errors.length===0;
+  }catch(error){report.errors=[error.message];}
+  return report;
+}
+function importReportText22(report){
+  let text=(report.canApply?'적용 가능':'적용 불가')+' · 오류 '+report.errors.length+'개 · 주의 '+report.warnings.length+'개\n';
+  if(report.errors.length)text+='[저장을 막는 오류]\n'+report.errors.map((line,i)=>(i+1)+'. '+line).join('\n')+'\n';
+  else text+='구조 검증 통과 · 주의사항만으로 저장을 차단하지 않아.\n';
+  if(report.dependencies.length)text+='[필요한 기반 ID와 필드]\n'+report.dependencies.map(row=>row.id+': '+row.fields.join(', ')).join('\n')+'\n';
+  if(report.warnings.length)text+='[주의 · 검토 필요]\n'+report.warnings.join('\n')+'\n';
+  text+='[변경 개수]\n'+Object.entries(report.counts).map(([key,value])=>key+': '+value).join(' · ')+'\n[변경 항목]\n'+(report.changes.join('\n')||'변경 항목 없음');return text;
+}
 const EMPTY_R10={schema_version:1,kind:'rulers',rulers:[]};
 function mergeRulers10(base,patch){
   assertSafeData08(patch);let out=structuredClone(base),errors=[],warnings=[],counts={rulers:0,enriched:0};
@@ -135,6 +184,7 @@ async function saveUpload16(m,input,name,target,active=true){
   if(!['local','online','both'].includes(target)){result.error='저장 위치를 확인해.';return result;}
   if(!shelfReady08){result.error='로컬 저장소 준비 실패 또는 초기화 중이야. 원본 보호를 위해 저장을 차단했어.';return result;}
   let patch;try{patch=filePatch09(input);name=fileName09(name);}catch(error){result.error=error.message;return result;}
+  if(m!=='rulers'&&target!=='online'){let p=parts(m),report=inspectImport22(m,p.pub,p.loc,patch,target,true,false);if(!report.canApply){result.error=importReportText22(report);return result;}}
   if(target!=='local'&&!confirm(name+' 파일을 '+(target==='both'?'이 브라우저와 GitHub에 함께 저장할까?':'GitHub에 저장할까?')+' 공개 저장소라면 누구나 볼 수 있어. 선택한 JSON만 전송해.'))return {...result,cancelled:true};
   busy=true;
   try{
@@ -145,7 +195,9 @@ async function saveUpload16(m,input,name,target,active=true){
     if(target!=='local'){
       let c=cfg(),id=crypto.randomUUID();
       for(let attempt=0;attempt<3;attempt++){
-        let json=m==='rulers'?await remoteRulers10(c,'GET'):await remote06(c,m,'GET'),remote=m==='rulers'?rulerRemoteData10(json):validatedRemote(json,m),publication=publishFile09(remote,patch,name,m,id);
+        let json=m==='rulers'?await remoteRulers10(c,'GET'):await remote06(c,m,'GET'),remote=m==='rulers'?rulerRemoteData10(json):validatedRemote(json,m);
+        if(m!=='rulers'){let report=inspectImport22(m,remote,fileSpec09(m).empty,patch,'online',true,false);if(!report.canApply)throw Error(importReportText22(report));}
+        let publication=publishFile09(remote,patch,name,m,id);
         if(m==='rulers')checkRulerShelf10(shelf,publication.out);else validateLocalAgainst10(publication.out,shelf,m);
         if(stable(publication.out)!==stable(remote)){
           publication.out.revision=new Date().toISOString();result.putAttempted=true;
@@ -427,7 +479,7 @@ async function applyJsonUpload16(){
   try{let result=await saveUpload16(m,patch,name,target,true);
     if(result.localSaved||result.remoteSaved){try{selectFile09((result.remoteSaved?'online:'+result.remoteId:'local:'+result.localId),m);}catch(error){result.error=result.error||error.message;}}
     $('importSummary').textContent=uploadMessage16(result,target);
-  }finally{for(let id of ['localApply','githubApply','jsonFile','uploadTarget'])$(id).disabled=false;}
+  }finally{for(let id of ['jsonFile','uploadTarget'])$(id).disabled=false;try{let p=parts(m),report=inspectImport22(m,p.pub,p.loc,staged,target,shelfReady08,false);$('localApply').disabled=$('githubApply').disabled=!report.canApply;}catch{$('localApply').disabled=$('githubApply').disabled=true;}}
 }
 async function applyRulerUpload16(){
   if(!rulerStage10){$('rulerUploadStatus10').textContent='지도자 연표 JSON을 먼저 선택해.';return;}
@@ -478,3 +530,9 @@ function setupManagement21(){
   let style=html('style');style.textContent='.management-actions21{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.management-guides21{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.management-actions21 button,.management-guides21 button{width:100%;min-width:0;white-space:normal;word-break:keep-all;padding:9px 10px}#rulerMode21{font-size:14px;font-weight:800;color:#52647e}#rulerDelete10{color:#ad2424;border-color:#e4bcbc}';document.head.append(style);renderRulerManagement10();
 }
 setupManagement21();
+
+function setupImportDiagnostics22(){
+  let details=html('details'),heading=html('summary','전체 검증 결과'),text=html('pre'),buttons=html('div',undefined,'actions'),copy=html('button','검증 결과 복사'),save=html('button','검증 결과 다운로드');details.id='importDiagnostics22';text.id='importReport22';text.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 system-ui;max-height:35vh;overflow:auto';copy.type=save.type='button';copy.onclick=()=>copyPrompt(text.textContent);save.onclick=()=>downloadText('history-nexus-검증결과.txt',text.textContent);buttons.append(copy,save);details.append(heading,buttons,text);$('importSummary').after(details);
+  let previous=$('uploadBtn').onclick;$('uploadBtn').onclick=()=>{text.textContent='JSON을 선택하면 전체 검증 결과가 표시돼.';details.open=false;previous();};
+}
+setupImportDiagnostics22();

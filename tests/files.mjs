@@ -240,7 +240,7 @@ run(fileSource.split(/\r?\n/).find(line=>line.startsWith('function openRulerTime
 assert.deepEqual(renderedGroups,['국가 A','국가 A']);assert.equal(refreshes,2);
 assert.equal(rulerScroll15.scrollTop,0,'General timeline opens at country selector instead of a stale deep reign scroll');
 const guideContext=vm.createContext({JSON,parts:m=>({pub:m==='mind'?mind:history}),dataFor:(_,m)=>m==='mind'?mind:history,publishedH:history,publishedM:mind,regionNames:{},template:history,RULERS:[...publicRulers,privateRuler],rulerPublished10:()=>({rulers:publicRulers})});
-vm.runInContext(fileSource.split(/\r?\n/).find(line=>line.startsWith('function rulerGuideIndex15(')),guideContext);
+vm.runInContext(fileSource.split('// UI integration.')[0],guideContext);
 vm.runInContext(html.slice(html.indexOf('function extractionGuide('),html.indexOf("$('promptJsonBtn').onclick=")),guideContext);
 for(let m of ['history','mind'])for(let online of [true,false]){guideContext.guideMode=m;guideContext.guideOnline=online;let text=vm.runInContext('extractionGuide(guideMode,guideOnline)',guideContext);assert(!text.includes('[예제 JSON]'));assert(!text.includes('[기존 데이터 색인 — 동일 ID 재사용]'));assert(!text.includes('private-ruler'));assert(!text.includes('king-a1'));assert(text.includes('전체 참조 JSON'));if(m==='mind')assert(text.includes('ruler_ids'));}
 console.log('PASS: shared timeline in both modes, exact concept/alias matching, namesakes/restorations, explicit IDs, real detail links and instruction-only prompts without embedded data.');
