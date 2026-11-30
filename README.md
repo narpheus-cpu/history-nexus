@@ -3,11 +3,16 @@
 ## 현재 개발 및 배포 기준
 - 저장소: https://github.com/narpheus-cpu/history-nexus · `main` 브랜치.
 - 실행 주소: https://narpheus-cpu.github.io/history-nexus/ · GitHub Pages의 `main` / 루트(`/`) 배포를 사용합니다.
-- 유지보수 전 `WORK_HANDOFF.md`와 `AGENTS.md`를 읽으세요. 기존 앱 코드와 3개 데이터 파일, 저장소 키 및 UI는 이번 배포에서 그대로 유지합니다.
+- 유지보수 전 `WORK_HANDOFF.md`와 `AGENTS.md`를 읽으세요. 3개 기본 데이터 파일, 저장소 키 및 기존 UI를 유지합니다. 마인드맵 업로드 수정 내용은 아래 최신 기록을 확인하세요.
 - 기본 검사: `node tests/check.mjs`. 외부 패키지 없이 JavaScript 문법, 온라인/내장 샘플 일치, ID/참조, PWA 자원 및 저장소 키를 확인합니다. 화면·저장·파일 입출력은 별도 브라우저 회귀 검사가 필요합니다.
 - `tests/smoke.py`는 기존 Linux Chromium 경로(`/usr/bin/chromium`)와 Python Playwright를 사용하는 검사입니다. 이 환경이 준비된 경우 실행하세요. 모의 localStorage 검사이므로 실제 IndexedDB/PWA 영속성을 검증했다고 해석하면 안 됩니다.
 - 파일 URL에서 Pages로 이동하거나 브라우저를 바꾸면 저장 영역이 달라집니다. 기존 화면에서 `로컬 데이터 관리 → 전체 로컬 백업`으로 저장한 뒤 새 주소에서 `백업 복원`을 사용하세요. 기존 파일과 브라우저 저장소는 삭제하지 마세요. 자동 이동되지 않습니다.
 - 배포 상태와 실제 검증 범위는 `WORK_HANDOFF.md`의 최신 기록을 확인하세요.
+
+## 마인드맵 업로드 수정
+- 같은 이름에 서로 다른 ID가 있는 경우 전체 JSON을 거절하던 문제를 수정했습니다. 이름 일치만으로 동일성을 확정하지 않고, 경고를 표시하며 각 ID·설명·출처·연결을 별도로 보존합니다.
+- 같은 ID의 핵심 필드 충돌, 존재하지 않는 끝점, 중복 관계와 위험한 JSON 키는 계속 거절합니다. 미리보기에서 실제 오류가 있으면 적용 버튼은 비활성 상태를 유지합니다.
+- 관련 회귀 검사: `node tests/import.mjs`. 개인 파일 검증은 `node tests/import.mjs --file <JSON 경로>`로 실행할 수 있습니다. 개인 JSON은 저장소에 추가하지 마세요.
 
 ## 실행 및 배포
 - 오프라인 체험: index.html을 브라우저로 열기. 데이터 샘플 내장. 기기별 저장은 브라우저 저장 정책에 따라 달라질 수 있습니다.
