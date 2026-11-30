@@ -12,7 +12,7 @@
 - 검증: 기존 check/import 회귀 검사 통과. tests/files.mjs 추가: 내장 소스 일치, 온라인/로컬 ID 분리, 원본 불변, 단독 보기 의존성, 이름 수정 시 패치·활성 상태 유지, 레거시 목록 보존, 중복 업로드, 잘못된 목록/이름/끝점 거절, 실제 온라인 핸들러의 로컬 데이터 미포함과 SHA 보호 확인.
 - 배포: 기능 커밋 fc2dcfc, Pages 작업 46351427646 success. 실제 Edge에서 상단 파일 선택 버튼과 온라인/로컬 목록 확인. 온라인 기본 단독 7개 노드, 기존 로컬 파일 단독 144개 노드/215개 연결, 전체 함께 보기 151개 노드/221개 연결 확인.
 - 로컬 표시 이름 변경 → 새로고침 후 변경 이름과 파일 선택 유지 → 원래 이름으로 복원 확인. 역사 탭 47/47 사건·44 관계 유지, 브라우저 error 로그 없음. 온라인 쓰기/이름 변경은 가짜 원격 전송을 사용하는 실제 핸들러·순수 함수 검사로 확인했으며, 실제 PAT로 공개 데이터 변경하는 E2E 검사는 수행하지 않음.
-- 목록 구분 제목은 한국어로 정리하고 PWA 캐시는 history-nexus-v08-5로 최종 갱신. 코드 수정 후 빌드/기존 회귀/파일 회귀 검사 재실행.
+- 파일 목록과 이름 편집 안내/버튼은 한국어로 정리하고 PWA 캐시는 history-nexus-v08-6으로 최종 갱신. 실제 온라인 이름 편집 화면에서 PAT 필요 안내 및 공백 이름 거절 확인. 코드 수정 후 빌드/기존 회귀/파일 회귀 검사 재실행.
 - 온라인 원본 패치를 목록에 함께 보관하므로 파일 용량이 커질 수 있음. 원격 대용량 분할, 과거 통합본에서 원래 파일 복구, 다중 탭 저장 충돌은 여전히 미해결.
 
 ## 이전 수정 — MIND MAP 업로드 적용 버튼
@@ -54,7 +54,7 @@
 - data/database.json: schema_version 1, events/relations/sources (47/44/1). 지역 열거형 regionNames, fullRegionOrder. 사건 날짜는 date, start_year, end_year; 일부 기존 start_year 소수점은 배치용 값. 중요도 정수 1~5.
 - data/mindmap.json: schema_version 1, kind mindmap, concepts/relations. history_id/concept_id 선택. 관계 from/to/type/description.
 - data/rulers.json: 재위 구간별 id, name, group, dynasty, start, end, aliases/epithet/person_id/dynasty_parent 선택. 20개 샘플; 연표의 완전성이나 사실 검증을 보장하지 않음.
-- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-5. 앱 scope/id 유지.
+- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-6. 앱 scope/id 유지.
 - README.md: 실행과 배포, 이전 버전 변경사항. 이 문서가 최신 유지보수 기준.
 - tests/smoke.py: Chromium 직접 HTML 로딩과 모의 localStorage의 회귀 테스트. Python playwright 및 Chromium 필요. 실제 원격 접근은 테스트하지 않음.
 

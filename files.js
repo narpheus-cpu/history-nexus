@@ -59,7 +59,7 @@ function selectFile09(key,m=mode){
   if(key){let entry=fileEntries09(m).find(entry=>entry.key===key);if(!entry)throw Error('파일을 찾을 수 없어.');materializeFile09(fileContext09(entry,m),entry.patch,m);}
   fileView09[m]=key;writeStore('nexus-file-view-v1',fileView09);syncFileUI09();scopeElement09(m).value=key?'file':'all';if(m===mode)refreshFileView09();
 }
-function openRename09(entry,m){if(renameBusy09)return;renameTarget09={id:entry.id,location:entry.location,m};$('fileNameInput').value=entry.name;$('fileNameStatus').textContent=entry.location==='online'?'オンラインの表示名をGitHubに保存するよ。GitHub設定のPATが必要。':'このブラウザ内のファイル表示名を変更するよ。元のPCファイルはそのまま。';$('fileNameSave').textContent=entry.location==='online'?'GitHubに名前保存':'名前を保存';$('fileNameDialog').showModal();$('fileNameInput').focus();}
+function openRename09(entry,m){if(renameBusy09)return;renameTarget09={id:entry.id,location:entry.location,m};$('fileNameInput').value=entry.name;$('fileNameStatus').textContent=entry.location==='online'?'온라인 파일의 표시 이름을 GitHub에 저장해. GitHub 설정의 PAT가 필요해.':'이 브라우저의 파일 표시 이름을 변경해. 원래 PC 파일은 그대로 유지돼.';$('fileNameSave').textContent=entry.location==='online'?'GitHub에 이름 저장':'이름 저장';$('fileNameDialog').showModal();$('fileNameInput').focus();}
 function renderFiles09(){
   let root=$('filePickerList');root.replaceChildren();$('filePickerStatus').textContent='';let entries=fileEntries09(mode),current=scopeElement09(mode).value==='file'?fileView09[mode]:null;
   for(let location of ['online','local']){root.append(html('h3',location==='online'?'GitHub 온라인 파일':'이 브라우저의 로컬 파일'));let list=entries.filter(entry=>entry.location===location);
