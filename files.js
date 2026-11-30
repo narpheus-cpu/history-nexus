@@ -35,6 +35,30 @@ function importDependencies22(base,patch,m){
   for(let row of patch.relations)for(let id of [row?.from,row?.to])if(validID(id)&&!known.has(id)&&!provided.has(id)&&!missing.some(item=>item.id===id))missing.push({id,fields:['참조 끝점']});
   return missing;
 }
+// Complete files own their IDs. Legacy partial patches still use strict additive merging.
+function standaloneImport31(patch,m){
+  if(!['history','mind'].includes(m))return null;
+  try{let spec=fileSpec09(m),result=spec.merge(spec.empty,patch);if(result.errors.length||importDependencies22(spec.empty,patch,m).length)return null;
+    if(m==='history'){let ids=new Set(patch.sources.map(row=>row.id));for(let row of [...patch.events,...patch.relations])for(let record of [row,...(row.interpretations||[]),...(row.evidence_records||[])])if((record.sources||[]).some(id=>!ids.has(id)))return null;}
+    return result;
+  }catch{return null;}
+}
+function scopedPatch31(entry,base,m){
+  if(entry.isolated!==true)return entry.patch;
+  if(!standaloneImport31(entry.patch,m))throw Error(entry.name+': 독립 파일 내부 검증 실패. 다른 파일로 오류를 보충할 수 없어.');
+  let patch=filePatch09(entry.patch),keys=m==='mind'?['concepts','relations']:['sources','events','relations'],maps={},a=2166136261,b=5381;
+  for(let char of String(entry.id)){a=Math.imul(a^char.charCodeAt(0),16777619)>>>0;b=(Math.imul(b,33)^char.charCodeAt(0))>>>0;}
+  let token=a.toString(16)+'.'+b.toString(16);
+  for(let key of keys){let used=new Set([...(base[key]||[]),...patch[key]].map(row=>row.id));maps[key]=new Map();patch[key].forEach((row,i)=>{let root='f31.'+token+'.'+key[0]+'.'+i,id=root,n=0;while(used.has(id))id=root+'.'+(++n);used.add(id);maps[key].set(row.id,id);});}
+  let nodes=maps[m==='mind'?'concepts':'events'];
+  for(let key of keys)for(let row of patch[key]){
+    row.id=maps[key].get(row.id);if(key==='relations'){row.from=nodes.get(row.from);row.to=nodes.get(row.to);}
+    if(m==='mind'&&key==='concepts'&&row.parent_ids)row.parent_ids=row.parent_ids.map(id=>nodes.get(id));
+    if(m==='history')for(let record of [row,...(row.interpretations||[]),...(row.evidence_records||[])])if(record.sources)record.sources=record.sources.map(id=>maps.sources.get(id));
+  }
+  return patch;
+}
+function registeredMerge31(base,entry,m){return fileSpec09(m).merge(base,scopedPatch31(entry,base,m));}
 function inspectImport22(m,published,local,patch,target,ready=true,working=false){
   let report={errors:[],warnings:[],changes:[],counts:{},dependencies:[],canApply:false};
   try{
@@ -45,7 +69,9 @@ function inspectImport22(m,published,local,patch,target,ready=true,working=false
     let mergeData=m==='mind'?mergeMind:merge,base=published;
     if(target!=='online'){let current=mergeData(published,local);if(current.errors.length)throw Error('현재 로컬 기반 데이터 충돌: '+current.errors.join(' / '));base=current.out;}
     report.dependencies=importDependencies22(base,patch,m);
-    let result=mergeData(base,patch);report.counts=result.counts;report.warnings=[...new Set(result.warnings||[])];report.errors=[...new Set(result.errors||[])];
+    let result=mergeData(base,patch),own=result.errors.length?standaloneImport31(patch,m):null;
+    if(own){report.isolated=true;report.counts=own.counts;report.warnings=[...new Set([...(own.warnings||[]),...result.errors.map(text=>'파일 간 차이 · 원본 분리 보관: '+text)])];report.changes=['독립 파일로 새 등록 · 선택한 파일의 제목·날짜·설명·관계 유형을 그대로 표시'];report.dependencies=[];report.canApply=true;return report;}
+    report.counts=result.counts;report.warnings=[...new Set(result.warnings||[])];report.errors=[...new Set(result.errors||[])];
     if(report.dependencies.length){let ids=new Set(report.dependencies.map(item=>item.id)),cascades=new Set(report.dependencies.map(item=>'사건 필수항목 오류: '+item.id));for(let row of patch.relations)if(ids.has(row?.from)||ids.has(row?.to))cascades.add('관계 오류 '+row.id);report.errors=report.errors.filter(text=>!cascades.has(text));report.errors.unshift('기반 데이터 누락 '+ids.size+'개: '+[...ids].join(', ')+'\n보강 대상이 현재 '+(target==='online'?'온라인':'온라인+활성 로컬')+' 데이터에 없어. 해당 기반 JSON을 먼저 적용하거나, 실제 참조 자료로 필수 필드를 완성해.');}
     for(let key of m==='mind'?['concepts','relations']:['sources','events','relations']){let old=new Map((base[key]||[]).map(row=>[row.id,row]));for(let row of result.out[key]||[])if(!old.has(row.id))report.changes.push('추가: '+(row.title||row.id));else if(stable(old.get(row.id))!==stable(row))report.changes.push('보강: '+(row.title||row.id));}
     report.canApply=report.errors.length===0;
@@ -55,7 +81,7 @@ function inspectImport22(m,published,local,patch,target,ready=true,working=false
 function importReportText22(report){
   let text=(report.canApply?'적용 가능':'적용 불가')+' · 오류 '+report.errors.length+'개 · 주의 '+report.warnings.length+'개\n';
   if(report.errors.length)text+='[저장을 막는 오류]\n'+report.errors.map((line,i)=>(i+1)+'. '+line).join('\n')+'\n';
-  else text+='구조 검증 통과 · 주의사항만으로 저장을 차단하지 않아.\n';
+  else text+=report.isolated?'파일 내부 검증 통과 · 기존 파일과 합치지 않고 별도 등록해. 기존 원본은 유지되며 목록에서 각각 선택할 수 있어.\n':'구조 검증 통과 · 주의사항만으로 저장을 차단하지 않아.\n';
   if(report.dependencies.length)text+='[필요한 기반 ID와 필드]\n'+report.dependencies.map(row=>row.id+': '+row.fields.join(', ')).join('\n')+'\n';
   if(report.warnings.length)text+='[주의 · 검토 필요]\n'+report.warnings.join('\n')+'\n';
   text+='[변경 개수]\n'+Object.entries(report.counts).map(([key,value])=>key+': '+value).join(' · ')+'\n[변경 항목]\n'+(report.changes.join('\n')||'변경 항목 없음');return text;
@@ -92,7 +118,10 @@ function singleRegisteredData23(entry,context,m){
 function allRegisteredData21(published,snapshot,m){
   let spec=fileSpec09(m),out=filePatch09(published),check=spec.merge(spec.empty,out);
   if(check.errors.length)throw Error('온라인 데이터 검증 실패: '+check.errors.slice(0,4).join(' / '));
-  for(let entry of snapshot[m]||[]){let result=spec.merge(out,filePatch09(entry.patch));if(result.errors.length)throw Error('전체 데이터 병합 실패: '+entry.name+' / '+result.errors.slice(0,4).join(' / ')+' — 원본별 다운로드나 데이터 백업으로 보관해.');out=result.out;}
+  // Export originals, never the scoped compatibility IDs used inside registry aggregates.
+  if(m!=='rulers'&&published.file_catalog){for(let key of m==='mind'?['concepts','relations']:['sources','events','relations'])out[key]=[];}
+  let entries=[...(m!=='rulers'&&published.file_catalog?publicFiles09(published,m):[]),...(snapshot[m]||[])];
+  for(let entry of entries){let result=spec.merge(out,filePatch09(entry.patch));if(result.errors.length)throw Error('전체 데이터 병합 실패: '+entry.name+' / '+result.errors.slice(0,4).join(' / ')+' — 수정 전·후 원본이 달라 한 JSON으로 합칠 수 없어. 원본별 다운로드나 데이터 백업으로 보관해.');out=result.out;}
   return filePatch09(out);
 }
 function conceptRulers15(concept,rulers){
@@ -107,18 +136,21 @@ function publicFiles09(data,m){
   let catalog=data.file_catalog;assertSafeData08(catalog);
   if(!catalog||catalog.version!==1||!Array.isArray(catalog.files))throw Error('온라인 파일 목록 형식 오류. 원본 데이터는 유지돼.');
   let seen=new Set(),spec=fileSpec09(m);
-  return catalog.files.map(entry=>{if(!entry||!validID(entry.id)||seen.has(entry.id)||!entry.patch||entry.patch.schema_version!==1||!Array.isArray(entry.patch[spec.node])||(m!=='rulers'&&!Array.isArray(entry.patch.relations))||(m==='rulers'&&entry.patch.kind!=='rulers')||(m==='mind'&&entry.patch.kind!=='mindmap')||(m==='history'&&!Array.isArray(entry.patch.sources)))throw Error('온라인 파일 항목 오류. 원본 데이터는 유지돼.');seen.add(entry.id);return {id:entry.id,name:fileName09(entry.name),patch:filePatch09(entry.patch)};});
+  return catalog.files.map(entry=>{if(!entry||!validID(entry.id)||seen.has(entry.id)||!entry.patch||entry.patch.schema_version!==1||!Array.isArray(entry.patch[spec.node])||(m!=='rulers'&&!Array.isArray(entry.patch.relations))||(m==='rulers'&&entry.patch.kind!=='rulers')||(m==='mind'&&entry.patch.kind!=='mindmap')||(m==='history'&&!Array.isArray(entry.patch.sources))||(entry.isolated!==undefined&&(entry.isolated!==true||m==='rulers')))throw Error('온라인 파일 항목 오류. 원본 데이터는 유지돼.');seen.add(entry.id);return {id:entry.id,name:fileName09(entry.name),patch:filePatch09(entry.patch),...(entry.isolated?{isolated:true}:{})};});
 }
 function publishFile09(remote,patch,name,m,id){
   name=fileName09(name);patch=filePatch09(patch);let files=publicFiles09(remote,m),result=fileSpec09(m).merge(remote,patch);
-  if(result.errors.length)throw Error(result.errors.join('\n'));
   let duplicate=files.find(entry=>entry.name===name&&stable(entry.patch)===stable(patch));
-  if(!duplicate){if(!validID(id)||files.some(entry=>entry.id===id))throw Error('파일 ID 충돌');files.push({id,name,patch});}
+  if(duplicate)return {out:structuredClone(remote),id:duplicate.id};
+  let isolated=result.errors.length>0&&!!standaloneImport31(patch,m);
+  if(result.errors.length&&!isolated)throw Error(result.errors.join('\n'));
+  if(!validID(id)||files.some(entry=>entry.id===id))throw Error('파일 ID 충돌');
+  let entry={id,name,patch,...(isolated?{isolated:true}:{})};if(isolated){result=registeredMerge31(remote,entry,m);if(result.errors.length)throw Error(result.errors.join('\n'));}files.push(entry);
   result.out.file_catalog={version:1,files};return {out:result.out,id:duplicate?.id||id};
 }
 function renamePublicFile09(remote,id,name,m){let files=publicFiles09(remote,m),entry=files.find(entry=>entry.id===id);if(!entry)throw Error('원격 파일 목록이 변경됐어. 다시 불러와.');entry.name=fileName09(name);let out=structuredClone(remote);out.file_catalog={version:1,files};return out;}
 function renameLocalFile09(snapshot,m,id,name){let out=structuredClone(snapshot),entry=out[m].find(entry=>entry.id===id);if(!entry)throw Error('로컬 파일을 찾을 수 없어.');entry.name=fileName09(name);return out;}
-function rebuildPublicFiles10(files,m){let spec=fileSpec09(m),out=structuredClone(spec.empty);for(let entry of files){let result=spec.merge(out,entry.patch);if(result.errors.length)throw Error(entry.name+': '+result.errors.slice(0,5).join(' / '));out=result.out;}return out;}
+function rebuildPublicFiles10(files,m){let spec=fileSpec09(m),out=structuredClone(spec.empty);for(let entry of files){let result=registeredMerge31(out,entry,m);if(result.errors.length)throw Error(entry.name+': '+result.errors.slice(0,5).join(' / '));out=result.out;}return out;}
 function deletePublicFile10(remote,id,m){
   let files=publicFiles09(remote,m);if(!files.some(entry=>entry.id===id))throw Error('원격 파일 목록이 변경됐어. 다시 불러와.');
   let rebuilt=rebuildPublicFiles10(files,m),keys=m==='rulers'?['rulers']:m==='mind'?['concepts','relations']:['sources','events','relations'];
@@ -127,7 +159,7 @@ function deletePublicFile10(remote,id,m){
   return {...structuredClone(remote),...next,file_catalog:{version:1,files:kept}};
 }
 function deleteLocalFile10(snapshot,m,id){let next=structuredClone(snapshot);if(!next[m].some(entry=>entry.id===id))throw Error('로컬 파일을 찾을 수 없어.');next[m]=next[m].filter(entry=>entry.id!==id);return next;}
-function validateLocalAgainst10(published,snapshot,m){let out=structuredClone(published),spec=fileSpec09(m);for(let entry of snapshot[m]||[]){let result=spec.merge(out,entry.patch);if(result.errors.length)throw Error('이 브라우저의 로컬 파일에 필요한 온라인 데이터야: '+entry.name+' / '+result.errors.slice(0,4).join(' / '));out=result.out;}return true;}
+function validateLocalAgainst10(published,snapshot,m){let out=structuredClone(published);for(let entry of snapshot[m]||[]){let result=registeredMerge31(out,entry,m);if(result.errors.length)throw Error('이 브라우저의 로컬 파일에 필요한 온라인 데이터야: '+entry.name+' / '+result.errors.slice(0,4).join(' / '));out=result.out;}return true;}
 function checkRulerShelf10(snapshot,published){
   if(snapshot.rulers===undefined)return;
   if(!Array.isArray(snapshot.rulers))throw Error('지도자 연표 로컬 파일 목록 오류');let seen=new Set(),out=structuredClone(published);
@@ -170,7 +202,7 @@ async function deleteRemoteFile17(c,m,entry){
   for(let attempt=0;attempt<3;attempt++){
     let json=m==='rulers'?await remoteRulers10(c,'GET'):await remote06(c,m,'GET'),remote=m==='rulers'?rulerRemoteData10(json):validatedRemote(json,m),current=publicFiles09(remote,m).find(file=>file.id===entry.id);
     if(!current)return remote;
-    if(stable(current.patch)!==stable(entry.patch))throw Error('선택한 JSON 원본이 다른 저장 작업으로 변경됐어. 목록을 다시 불러와 확인한 뒤 삭제해.');
+    if(stable(current.patch)!==stable(entry.patch)||current.isolated!==entry.isolated)throw Error('선택한 JSON 원본이 다른 저장 작업으로 변경됐어. 목록을 다시 불러와 확인한 뒤 삭제해.');
     let out=deletePublicFile10(remote,entry.id,m);
     if(m==='rulers')checkRulerShelf10(shelf,out);else validateLocalAgainst10(out,shelf,m);
     out.revision=new Date().toISOString();
@@ -196,7 +228,8 @@ function currentGitConfig16(requireToken=false){
 function localUploadDraft16(snapshot,m,patch,name,active,id){
   let next=structuredClone(snapshot),entries=next[m]||[],duplicate=entries.find(entry=>entry.name===name&&(stable(entry.patch)===stable(patch)||(m==='mind'&&(next.mind_layout_originals_v1||[]).some(old=>old.id===entry.id&&stable(old.patch)===stable(patch)))));
   if(duplicate)return {next,id:duplicate.id,changed:false};
-  next[m]=entries;entries.push({id,name,active,patch:structuredClone(patch)});return {next,id,changed:true};
+  let isolated=false;if(['history','mind'].includes(m)){let p=parts(m),current=p.merge(p.pub,collect07(snapshot,m,true));if(current.errors.length)throw Error(current.errors.join('\n'));isolated=p.merge(current.out,patch).errors.length>0&&!!standaloneImport31(patch,m);}
+  next[m]=entries;entries.push({id,name,active,patch:structuredClone(patch),...(isolated?{isolated:true}:{})});return {next,id,changed:true};
 }
 async function saveUpload16(m,input,name,target,active=true){
   let result={localSaved:false,remoteSaved:false,putAttempted:false,localId:null,remoteId:null,error:null};
