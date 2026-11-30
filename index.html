@@ -1709,7 +1709,7 @@ function setupFileUI09(){
   let header=document.querySelector('header'),dataLabel=html('label','표시할 JSON 데이터','header-data10'),picker=html('select');picker.id='jsonViewSelect';picker.setAttribute('aria-label','표시할 JSON 데이터');dataLabel.append(picker);
   let searchSlot=html('div',undefined,'header-search10'),mindForm=html('form',undefined,'search hidden');mindForm.id='mindSearchForm10';
   searchSlot.append($('searchForm'),mindForm);$('mindSearch').setAttribute('aria-label','개념 검색');$('mindSearch').placeholder='개념 검색';$('mindSearch').onkeydown=null;$('mindFind').type='button';$('mindFind').textContent='검색';mindForm.append($('mindSearch'),$('mindFind'));mindForm.onsubmit=event=>{event.preventDefault();$('mindFind').click();};
-  let tools=html('div',undefined,'header-tools10');tools.append($('timelineBtn'),$('settingsBtn'));$('settingsBtn').setAttribute('aria-label','설정');$('timelineBtn').title='HISTORY NEXUS 사건 연표 생성';
+  let tools=html('div',undefined,'header-tools10'),timelineButton=$('timelineBtn'),settingsButton=$('settingsBtn');tools.append(timelineButton,settingsButton);settingsButton.setAttribute('aria-label','설정');timelineButton.title='HISTORY NEXUS 사건 연표 생성';
   header.append(dataLabel,searchSlot,tools);for(let m of ['history','mind'])scopeElement09(m).classList.add('legacy-scope10');
   picker.onchange=()=>{try{applyScope10(picker.value);}catch(error){toast(error.message);syncFileUI09();}};
   let dialog=$('settingsDialog'),inner=dialog.querySelector('.modal-inner'),close=inner.querySelector('[data-close]'),heading=inner.querySelector('h2'),old=[...inner.childNodes].filter(node=>node!==close&&node!==heading);
