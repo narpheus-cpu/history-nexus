@@ -11,6 +11,14 @@ function historyDateInfo22(event){
   let kind=event?.temporal_kind||(event?.end_year!=null?'period':/이후|부터/.test(label)?'open':'point');
   return {precision,kind};
 }
+function compactEventDate30(event){
+  let start=event?.start_year,end=event?.end_year;if(!Number.isFinite(start))return '연도 확인 필요';
+  let label=typeof event.date==='string'?event.date:'',info=historyDateInfo22(event),hasEnd=Number.isFinite(end)&&end>=start;
+  let year=start<0?'기원전 '+Math.abs(start)+'년':start+'년';
+  if(hasEnd&&end!==start)year=start<0&&end<0?'기원전 '+Math.abs(start)+'~'+Math.abs(end)+'년':start<0?'기원전 '+Math.abs(start)+'년~서기 '+end+'년':start+'~'+end+'년';
+  let review=info.precision!=='exact'||info.kind==='open'||(info.kind==='period'&&!hasEnd)||label.length>32||/[;；]|근사|미확정|미상|미기재|확인|불명|불확실|추정|전후|무렵|이후|부터|화면|배치|충돌/.test(label)||(!hasEnd&&/[~∼〜–—]/.test(label));
+  return year+(review?' · 확인 필요':'');
+}
 function historyTimeReview22(from,to,type){
   if(!from||!to||!(from.start_year>(to.end_year??to.start_year)))return null;
   let a=historyDateInfo22(from),b=historyDateInfo22(to);
