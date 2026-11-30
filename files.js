@@ -77,6 +77,33 @@ function materializeFile09(context,input,m){
 }
 
 // Shared upload pipeline: local writes are atomic; a network write is an independent second phase.
+async function githubRequest17(c,m,method,body){
+  let path=m==='rulers'?'rulers.json':m==='mind'?'mindmap.json':'database.json';
+  let url=`https://api.github.com/repos/${c.repo}/contents/data/${path}`;
+  if(method==='GET')url+='?ref='+encodeURIComponent(c.branch)+'&_nexus='+encodeURIComponent(crypto.randomUUID());
+  let response=await fetch(url,{method,cache:'no-store',headers:{Authorization:'Bearer '+c.token,Accept:method==='GET'?'application/vnd.github.object+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),json=await response.json();
+  if(!response.ok){let error=Error(response.status===409?'GitHub의 파일이 다른 저장 작업으로 변경됐어. 최신 데이터를 다시 확인한 뒤 재시도해.':'GitHub '+response.status+': '+(json.message||'요청 실패'));error.status=response.status;throw error;}
+  if(method==='GET'&&(!json.content||json.encoding==='none')){
+    if(!/^[a-f0-9]{40}$/.test(json.sha||''))throw Error('GitHub 파일의 버전 정보를 읽을 수 없어. 원본은 유지돼.');
+    let raw=await fetch(`https://api.github.com/repos/${c.repo}/git/blobs/${json.sha}`,{cache:'no-store',headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'}});
+    if(!raw.ok){let failure=await raw.json(),error=Error('GitHub '+raw.status+': '+(failure.message||'큰 JSON 읽기 실패'));error.status=raw.status;throw error;}
+    json={...json,encoding:'base64',content:encode(await raw.text())};
+  }
+  return json;
+}
+async function deleteRemoteFile17(c,m,entry){
+  for(let attempt=0;attempt<3;attempt++){
+    let json=m==='rulers'?await remoteRulers10(c,'GET'):await remote06(c,m,'GET'),remote=m==='rulers'?rulerRemoteData10(json):validatedRemote(json,m),current=publicFiles09(remote,m).find(file=>file.id===entry.id);
+    if(!current)return remote;
+    if(stable(current.patch)!==stable(entry.patch))throw Error('선택한 JSON 원본이 다른 저장 작업으로 변경됐어. 목록을 다시 불러와 확인한 뒤 삭제해.');
+    let out=deletePublicFile10(remote,entry.id,m);
+    if(m==='rulers')checkRulerShelf10(shelf,out);else validateLocalAgainst10(out,shelf,m);
+    out.revision=new Date().toISOString();
+    let body={message:'Nexus: delete selected '+m+' JSON registration',content:encode(JSON.stringify(out,null,2)),sha:json.sha,branch:c.branch};
+    try{if(m==='rulers')await remoteRulers10(c,'PUT',body);else await remote06(c,m,'PUT',body);return out;}
+    catch(error){if(error.status!==409){error.putAttempted17=true;throw error;}if(attempt===2)throw error;}
+  }
+}
 function normalizeGitConfig16(value){
   let repo=String(value.repo||'').trim(),branch=String(value.branch||'').trim()||'main',token=String(value.token||'').trim();
   if(/^https:\/\//i.test(repo)){let url;try{url=new URL(repo);}catch{throw Error('GitHub 저장소 주소 형식을 확인해.');}if(url.hostname!=='github.com'||url.username||url.password||url.search||url.hash)throw Error('https://github.com/소유자/저장소 주소를 입력해.');repo=url.pathname;}
@@ -110,11 +137,20 @@ async function saveUpload16(m,input,name,target,active=true){
       if(draft.changed)await applyShelf07(draft.next);result.localSaved=true;result.localId=draft.id;
     }
     if(target!=='local'){
-      let c=cfg(),json=m==='rulers'?await remoteRulers10(c,'GET'):await remote06(c,m,'GET'),remote=m==='rulers'?rulerRemoteData10(json):validatedRemote(json,m),publication=publishFile09(remote,patch,name,m,crypto.randomUUID());
-      if(m==='rulers')checkRulerShelf10(shelf,publication.out);else validateLocalAgainst10(publication.out,shelf,m);
-      if(stable(publication.out)!==stable(remote)){publication.out.revision=new Date().toISOString();result.putAttempted=true;let body={message:'Nexus: publish selected '+m+' JSON',content:encode(JSON.stringify(publication.out,null,2)),sha:json.sha,branch:c.branch};if(m==='rulers')await remoteRulers10(c,'PUT',body);else await remote06(c,m,'PUT',body);}
-      result.remoteSaved=true;result.remoteId=publication.id;
-      if(m==='rulers')publishedRulers10=publication.out;else if(m==='mind'){publishedM=publication.out;localM=collect07(shelf,'mind');}else{publishedH=publication.out;localH=collect07(shelf,'history');}
+      let c=cfg(),id=crypto.randomUUID();
+      for(let attempt=0;attempt<3;attempt++){
+        let json=m==='rulers'?await remoteRulers10(c,'GET'):await remote06(c,m,'GET'),remote=m==='rulers'?rulerRemoteData10(json):validatedRemote(json,m),publication=publishFile09(remote,patch,name,m,id);
+        if(m==='rulers')checkRulerShelf10(shelf,publication.out);else validateLocalAgainst10(publication.out,shelf,m);
+        if(stable(publication.out)!==stable(remote)){
+          publication.out.revision=new Date().toISOString();result.putAttempted=true;
+          let body={message:'Nexus: publish selected '+m+' JSON',content:encode(JSON.stringify(publication.out,null,2)),sha:json.sha,branch:c.branch};
+          try{if(m==='rulers')await remoteRulers10(c,'PUT',body);else await remote06(c,m,'PUT',body);}
+          catch(error){if(error.status!==409)throw error;result.putAttempted=false;if(attempt<2)continue;throw error;}
+        }
+        result.remoteSaved=true;result.remoteId=publication.id;
+        if(m==='rulers')publishedRulers10=publication.out;else if(m==='mind'){publishedM=publication.out;localM=collect07(shelf,'mind');}else{publishedH=publication.out;localH=collect07(shelf,'history');}
+        break;
+      }
     }
   }catch(error){result.error=error.message;}
   finally{busy=false;}
@@ -231,15 +267,13 @@ async function deleteManagedFile10(){
     if(entry.location==='local'){
       let next=deleteLocalFile10(shelf,m,entry.id);checkShelf07(next);await applyShelf07(next);
     }else{
-      busy=true;ownsRemote=true;let c=cfg(),j=await remote06(c,m,'GET'),remote=validatedRemote(j,m),out=deletePublicFile10(remote,entry.id,m);
-      validateLocalAgainst10(out,shelf,m);out.revision=new Date().toISOString();
-      await remote06(c,m,'PUT',{message:'Nexus: delete selected JSON registration',content:encode(JSON.stringify(out,null,2)),sha:j.sha,branch:c.branch});
+      busy=true;ownsRemote=true;let out=await deleteRemoteFile17(cfg(),m,entry);
       if(m==='mind')publishedM=out;else publishedH=out;
       try{localH=collect07(shelf,'history');localM=collect07(shelf,'mind');}catch(error){storeWarning='로컬 원본 유지: '+error.message;}
     }
     if(fileView09[m]===entry.key){fileView09[m]=null;scopeElement09(m).value='all';writeStore('nexus-file-view-v1',fileView09);}
     managedFile10[m]=null;refreshActive();renderFiles09();$('filePickerStatus').textContent=entry.name+' JSON 등록을 삭제했어.';
-  }catch(error){$('filePickerStatus').textContent='삭제 실패 · 원본 유지: '+error.message;}
+  }catch(error){$('filePickerStatus').textContent=(error.putAttempted17?'GitHub 삭제 완료 여부 확인 필요: ':'삭제 실패 · 원본 유지: ')+error.message;}
   finally{if(ownsRemote)busy=false;updateActions10();}
 }
 function setupFileUI09(){
@@ -315,9 +349,7 @@ function renderRulerManagement10(){
   $('rulerDownload10').disabled=!managedRuler10;$('rulerDelete10').disabled=!managedRuler10||!shelfReady08;
 }
 async function remoteRulers10(c,method,body){
-  let url=`https://api.github.com/repos/${c.repo}/contents/data/rulers.json`+(method==='GET'?'?ref='+encodeURIComponent(c.branch):'');
-  let response=await fetch(url,{method,headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),json=await response.json();
-  if(!response.ok)throw Error('GitHub '+response.status+': '+(json.message||'요청 실패'));return json;
+  return githubRequest17(c,'rulers',method,body);
 }
 function rulerRemoteData10(json){if(json.encoding!=='base64'||!json.content)throw Error('원격 지도자 연표 JSON을 읽을 수 없어.');let data=JSON.parse(decode(json.content)),result=mergeRulers10(EMPTY_R10,data);if(result.errors.length)throw Error(result.errors.join('\n'));publicFiles09(data,'rulers');return data;}
 async function applyRulerStage10(){
@@ -339,9 +371,9 @@ async function deleteRulerFile10(){
   if(!confirm(entry.name+' 지도자 연표 JSON을 '+(entry.location==='online'?'GitHub에서':'이 브라우저에서')+' 삭제할까? 필요하면 먼저 다운로드 또는 데이터 백업을 해.'))return;
   let ownsRemote=false;$('rulerDelete10').disabled=true;
   try{if(entry.location==='local'){let next=deleteLocalFile10(shelf,'rulers',entry.id);checkShelf07(next);await applyShelf07(next);}
-    else{if(busy)throw Error('GitHub 저장이 진행 중이야.');busy=true;ownsRemote=true;let c=cfg(),json=await remoteRulers10(c,'GET'),remote=rulerRemoteData10(json),out=deletePublicFile10(remote,entry.id,'rulers');checkRulerShelf10(shelf,out);out.revision=new Date().toISOString();await remoteRulers10(c,'PUT',{message:'Nexus: delete ruler timeline JSON registration',content:encode(JSON.stringify(out,null,2)),sha:json.sha,branch:c.branch});publishedRulers10=out;}
+    else{if(busy)throw Error('GitHub 저장이 진행 중이야.');busy=true;ownsRemote=true;publishedRulers10=await deleteRemoteFile17(cfg(),'rulers',entry);}
     managedRuler10=null;refreshActive();renderRulerManagement10();$('rulerDataStatus10').textContent='지도자 연표 JSON 등록을 삭제했어.';
-  }catch(error){$('rulerDataStatus10').textContent='삭제 실패 · 원본 유지: '+error.message;}finally{if(ownsRemote)busy=false;renderRulerManagement10();}
+  }catch(error){$('rulerDataStatus10').textContent=(error.putAttempted17?'GitHub 삭제 완료 여부 확인 필요: ':'삭제 실패 · 원본 유지: ')+error.message;}finally{if(ownsRemote)busy=false;renderRulerManagement10();}
 }
 function rulerPrompt10(){return `첨부 자료만 근거로 지도자 연표 JSON을 생성해. 외부 자료를 사용하거나 확인되지 않은 재위 연도·출처·근거 위치를 만들지 마. 불명확한 항목은 제외하고 확인이 필요한 내용을 notes에 남겨.
 규격: schema_version: 1, kind: "rulers", rulers 배열.
@@ -403,6 +435,7 @@ async function applyRulerUpload16(){
   }finally{for(let id of ['rulerUploadFile10','rulerUploadTarget10'])$(id).disabled=false;$('rulerApply10').disabled=!rulerStage10;}
 }
 function setupUploadControls16(){
+  remote06=function(c,m,method,body){return githubRequest17(c,m,method,body);};
   readConfig=function(){return currentGitConfig16(false);};cfg=function(){return currentGitConfig16(true);};
   if(!$('repo').value.trim())$('repo').value=config.repo||'narpheus-cpu/history-nexus';if(!$('branch').value.trim())$('branch').value=config.branch||'main';
   for(let id of ['uploadTarget','rulerUploadTarget10'])$(id).append(new Option('GitHub와 로컬에 동시 저장','both'));

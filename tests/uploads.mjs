@@ -8,14 +8,14 @@ const run=code=>vm.runInContext(code,ctx);
 const lines=html.split(/\r?\n/);
 run(lines.filter(l=>/^function (stable|keepVariant|assertSafeData08|mergeMind|merge|parts|validatedRemote|validate|diffData|collect07|checkShelf07)\(/.test(l)||/^const norm=/.test(l)).join('\n'));
 run(semantic.split('// UI integration.')[0]);run(source.split('// UI integration.')[0]);
-const samples={history:JSON.parse(await read('data/database.json')),mind:JSON.parse(await read('data/mindmap.json')),rulers:JSON.parse(await read('data/rulers.json'))};
+const samples={history:JSON.parse(await read('data/database.json')),mind:JSON.parse(await read('data/mindmap.json')),rulers:{schema_version:1,kind:'rulers',rulers:JSON.parse(JSON.stringify(vm.runInNewContext('('+html.match(/let RULERS=([\s\S]*?);/)[1]+')')))}};
 const emptyH={schema_version:1,sources:[],events:[],relations:[]},emptyM={schema_version:1,kind:'mindmap',concepts:[],relations:[]};
 Object.assign(ctx,{EMPTY_H:emptyH,EMPTY_M:emptyM,types:{direct:'',indirect:'',background:''},regionNames:Object.fromEntries(vm.runInNewContext(`(${html.match(/const fullRegionOrder=(\[[^;]+\]);/)[1]})`).map(id=>[id,id]))});
 const patches={history:{...emptyH,events:[{id:'selected_h',title:'선택한 역사',description:'설명',start_year:1600,region:'britain',importance:3}]},mind:{...emptyM,concepts:[{id:'selected_m',title:'선택 개념',description:'설명'}]},rulers:{schema_version:1,kind:'rulers',rulers:[{id:'selected_r',name:'선택 지도자',group:'테스트 국가',dynasty:'테스트 왕조',start:100,end:110}]}};
-let writes=[],requests=[],server,failLocal=false,failGet=false,uncertainPut=false,accepted=true,uid=0,preferences=new Map();
+let writes=[],requests=[],server,failLocal=false,failGet=false,uncertainPut=false,accepted=true,uid=0,preferences=new Map(),conflicts=0,version=0,onConflict=null;
 const actualCheck=run('checkShelf07');
 function reset(){
-  server=copy(samples);writes=[];requests=[];failLocal=false;failGet=false;uncertainPut=false;accepted=true;uid=0;preferences=new Map();
+  server=copy(samples);writes=[];requests=[];failLocal=false;failGet=false;uncertainPut=false;accepted=true;uid=0;preferences=new Map();conflicts=0;version=0;onConflict=null;
   const privateH=copy(patches.history);privateH.events[0].id='private_h';privateH.events[0].title='비공개 역사';
   const privateM=copy(patches.mind);privateM.concepts[0].id='private_m';privateM.concepts[0].title='비공개 개념';
   const privateR=copy(patches.rulers);privateR.rulers[0].id='private_r';privateR.rulers[0].name='비공개 지도자';
@@ -23,7 +23,7 @@ function reset(){
   ctx.checkShelf07=value=>{actualCheck(value);ctx.checkSnapshot=value;run('checkRulerShelf10(checkSnapshot,publishedRulers10)');};
   ctx.applyShelf07=async next=>{if(failLocal)throw Error('저장 공간 부족');ctx.checkShelf07(next);writes.push(copy(next));ctx.shelf=copy(next);ctx.localH=run("collect07(shelf,'history')");ctx.localM=run("collect07(shelf,'mind')");};
   ctx.cfg=()=>run('currentGitConfig16(true)');
-  const remote=async(c,m,method,body)=>{requests.push({m,method,body,repo:c.repo,branch:c.branch,token:c.token});if(method==='GET'){if(failGet)throw Error('GitHub 401: Bad credentials');return {sha:'expected-sha',encoding:'base64',content:Buffer.from(JSON.stringify(server[m])).toString('base64')};}assert.equal(body.sha,'expected-sha');server[m]=JSON.parse(Buffer.from(body.content,'base64').toString());if(uncertainPut){uncertainPut=false;throw Error('네트워크 응답 끊김');}return {commit:{sha:'test'}};};
+  const remote=async(c,m,method,body)=>{requests.push({m,method,body,repo:c.repo,branch:c.branch,token:c.token});if(method==='GET'){if(failGet)throw Error('GitHub 401: Bad credentials');return {sha:'expected-sha-'+version,encoding:'base64',content:Buffer.from(JSON.stringify(server[m])).toString('base64')};}assert.equal(body.sha,'expected-sha-'+version);if(conflicts){conflicts--;version++;onConflict?.(m);let error=Error('GitHub 파일 변경 충돌');error.status=409;throw error;}server[m]=JSON.parse(Buffer.from(body.content,'base64').toString());if(uncertainPut){uncertainPut=false;throw Error('네트워크 응답 끊김');}return {commit:{sha:'test'}};};
   ctx.remote06=remote;ctx.remoteRulers10=(c,method,body)=>remote(c,'rulers',method,body);
   for(let [id,value] of Object.entries({repo:'https://github.com/example/project.git/',branch:'main',token:'synthetic-current-input',uploadTarget:'local',rulerUploadTarget10:'local'}))element(id).value=value;
   ctx.chosen=null;element('rulerUseOnImport10').checked=true;
@@ -53,8 +53,27 @@ reset();ctx.patch=copy(patches.history);uncertainPut=true;res=await run("saveUpl
 res=await run("saveUpload16('history',patch,'new.json','both')");assert(res.remoteSaved);assert.equal(requests.filter(r=>r.method==='PUT').length,1,'Commit-with-lost-response retry must recognize the already published file');assert.equal(ctx.shelf.history.length,2);
 reset();ctx.patch=copy(patches.mind);accepted=false;res=await run("saveUpload16('mind',patch,'new.json','both')");assert(res.cancelled);assert.equal(writes.length+requests.length,0);
 reset();ctx.patch=copy(patches.mind);ctx.busy=true;res=await run("saveUpload16('mind',patch,'new.json','both')");assert(res.error.includes('처리 중'));assert.equal(writes.length+requests.length,0);
+// A rejected SHA is re-read and merged, never force-overwritten or treated as unknown completion.
+for(let m of ['history','mind','rulers'])for(let target of ['online','both']){
+  reset();conflicts=1;ctx.kind=m;ctx.patch=copy(patches[m]);let node=m==='history'?'events':m==='mind'?'concepts':'rulers',other=copy(patches[m][node][0]);other.id='concurrent_'+m;if(m==='rulers')other.name='다른 작업의 지도자';else other.title='다른 작업의 항목';onConflict=()=>server[m][node].push(other);
+  res=await run("saveUpload16(kind,patch,'retry.json',"+JSON.stringify(target)+")");assert(res.remoteSaved,res.error);assert.equal(requests.filter(r=>r.method==='GET').length,2);assert.equal(requests.filter(r=>r.method==='PUT').length,2);assert(server[m][node].some(r=>r.id===other.id));assert(server[m][node].some(r=>r.id===patches[m][node][0].id));assert(!JSON.stringify(server[m]).includes('private_'));
+}
+reset();conflicts=3;ctx.patch=copy(patches.rulers);res=await run("saveUpload16('rulers',patch,'retry.json','both')");assert(res.localSaved&&!res.remoteSaved&&!res.putAttempted);assert.equal(requests.filter(r=>r.method==='PUT').length,3);assert.equal(ctx.shelf.rulers.length,2);
+reset();conflicts=1;ctx.patch=copy(patches.rulers);onConflict=()=>server.rulers.rulers.push({...copy(patches.rulers.rulers[0]),start:101});res=await run("saveUpload16('rulers',patch,'conflict.json','both')");assert(res.localSaved&&!res.remoteSaved);assert(res.error.includes('충돌'));assert.equal(requests.filter(r=>r.method==='PUT').length,1,'Re-merge must block core factual conflicts');
+for(let m of ['history','mind','rulers']){
+  reset();ctx.kind=m;ctx.entry=run("publicFiles09("+(m==='rulers'?'publishedRulers10':m==='mind'?'publishedM':'publishedH')+",kind)[0]");conflicts=1;onConflict=()=>{ctx.remote17=server[m];ctx.extra17=copy(patches[m]);server[m]=copy(run("publishFile09(remote17,extra17,'other.json',kind,'other-file').out"));};
+  let deleted=await run('deleteRemoteFile17(cfg(),kind,entry)');assert.equal(deleted.file_catalog.files.length,1);assert.equal(deleted.file_catalog.files[0].id,'other-file');assert.equal(requests.filter(r=>r.method==='GET').length,2);assert.equal(requests.filter(r=>r.method==='PUT').length,2);
+}
+reset();ctx.entry=run("publicFiles09(publishedRulers10,'rulers')[0]");conflicts=1;onConflict=()=>server.rulers.rulers[0].name='다른 작업에서 수정됨';await assert.rejects(run("deleteRemoteFile17(cfg(),'rulers',entry)"),/원본.*변경/);assert.equal(requests.filter(r=>r.method==='PUT').length,1,'Deletion must not remove a registration changed after confirmation');
+// Latest real online catalog: removing the 20-row sample must preserve the uploaded full timeline.
+ctx.current=JSON.parse(await read('data/rulers.json'));if(ctx.current.file_catalog){let before=copy(ctx.current);let legacy=ctx.current.file_catalog.files.find(f=>f.id==='legacy');if(legacy){let kept=run("deletePublicFile10(current,'legacy','rulers')");assert.deepEqual(copy(ctx.current),before);assert.equal(kept.file_catalog.files.length,before.file_catalog.files.length-1);for(let f of kept.file_catalog.files)for(let row of f.patch.rulers)assert(kept.rulers.some(r=>r.id===row.id));}}
+// Transport uses fresh metadata, then the immutable blob for Contents API files over 1 MB.
+reset();let http=[];const blobSha='a'.repeat(40),largeText=JSON.stringify({schema_version:1,kind:'rulers',rulers:[],notes:'가'.repeat(400000)});ctx.fetch=async(url,options)=>{http.push({url,options});return url.includes('/git/blobs/')?{ok:true,text:async()=>largeText}:{ok:true,json:async()=>({sha:blobSha,size:1200000,encoding:'none',content:''})};};ctx.httpConfig={repo:'example/project',branch:'branch/name',token:'synthetic'};
+for(let m of ['history','mind','rulers','rulers']){ctx.kind=m;let response=await run("githubRequest17(httpConfig,kind,'GET')");assert.equal(response.sha,blobSha);assert.equal(Buffer.from(response.content,'base64').toString(),largeText);}
+assert.equal(new Set(http.filter(r=>r.url.includes('/contents/')).map(r=>r.url)).size,4);for(let request of http){assert.equal(request.options.cache,'no-store');assert(request.url.startsWith('https://api.github.com/repos/example/project/'));}assert(http.filter(r=>r.url.includes('/git/blobs/')).every(r=>r.url.endsWith(blobSha)));
+ctx.fetch=async()=>({ok:false,status:409,json:async()=>({message:'SHA does not match'})});await assert.rejects(run("githubRequest17(httpConfig,'rulers','PUT',{})"),e=>e.status===409);
 // Final UI handlers execute the same pipeline, with mode and selected payload captured before awaits.
 run(source.slice(source.indexOf('async function applyJsonUpload16(){'),source.indexOf('function setupUploadControls16(){')));
 for(let m of ['history','mind']){reset();Object.assign(ctx,{mode:m,staged:copy(patches[m])});element('jsonFile').files=[{name:'ui.json'}];element('uploadTarget').value='both';await run('applyJsonUpload16()');assert(element('importSummary').textContent.includes('로컬 저장 완료'));assert(element('importSummary').textContent.includes('GitHub 저장 완료'));assert(ctx.chosen.key.startsWith('online:'));}
 reset();Object.assign(ctx,{rulerStage10:copy(patches.rulers),rulerStageName10:'rulers-ui.json'});element('rulerUploadTarget10').value='both';await run('applyRulerUpload16()');assert(element('rulerUploadStatus10').textContent.includes('로컬 저장 완료'));assert(element('rulerUploadStatus10').textContent.includes('GitHub 저장 완료'));
-console.log('PASS: current unsaved credentials and repository URLs; PAT never persisted; history/mind/rulers local/online/both; exact selected payload and SHA guard; partial/failure/cancel/retry safety; actual final upload handlers.');
+console.log('PASS: current settings and PAT secrecy; three-kind local/online/both; bounded 409 re-read/re-merge and safe deletion; large immutable blob reads; selected payload/SHA isolation; partial/uncertain/retry safety; actual final upload handlers.');

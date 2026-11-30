@@ -131,7 +131,7 @@ assert.deepEqual(copy(sandbox.snapshot), snapshot);
 assert.throws(() => run("validateLocalAgainst10(empty,{mind:[{name:'dependent',active:false,patch:crossPatch}]},'mind')"), /로컬 파일에 필요한/);
 
 // Ruler timelines support separate reign IDs, restoration periods, overlapping reigns and empty publications.
-const rulerSample = JSON.parse(await readFile(new URL('../data/rulers.json', import.meta.url), 'utf8'));
+const rulerSample = {schema_version:1,kind:'rulers',rulers:JSON.parse(JSON.stringify(vm.runInNewContext('('+html.match(/let RULERS=([\s\S]*?);/)[1]+')')))};
 sandbox.rulerSample = rulerSample;
 sandbox.rulerPatch = {schema_version:1,kind:'rulers',rulers:[{id:'test_reign',person_id:'test_person',name:'테스트 지도자',group:'테스트 지역',dynasty:'테스트 계열',start:1,end:3,aliases:['시험 별칭'],evidence:'테스트 근거'}]};
 assert.equal(run('mergeRulers10(EMPTY_R10,rulerSample).errors.length'), 0);

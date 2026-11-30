@@ -24,7 +24,14 @@ const rulerLiteral = html.match(/let RULERS=([\s\S]*?);/);
 assert(mindLiteral && rulerLiteral, 'Missing offline samples');
 const evaluateLiteral = literal => JSON.parse(JSON.stringify(vm.runInNewContext(`(${literal})`, {}, { timeout: 1000 })));
 assert.deepEqual(evaluateLiteral(mindLiteral[1]), mind, 'Online and offline mind map differ');
-assert.deepEqual(evaluateLiteral(rulerLiteral[1]), rulers.rulers, 'Online and offline rulers differ');
+if(rulers.file_catalog===undefined)assert.deepEqual(evaluateLiteral(rulerLiteral[1]), rulers.rulers, 'Online and offline rulers differ');
+else{
+  const catalogContext=vm.createContext({structuredClone});
+  vm.runInContext(html.split(/\r?\n/).filter(line=>/^function (stable|keepVariant|assertSafeData08)\(/.test(line)).join('\n')+'\nfunction validID(id){return typeof id==="string"&&/^[\\w.:-]{1,100}$/.test(id);}',catalogContext);
+  vm.runInContext((await read('files.js')).split('// UI integration.')[0],catalogContext);catalogContext.published=rulers;
+  const rebuilt=vm.runInContext("rebuildPublicFiles10(publicFiles09(published,'rulers'),'rulers')",catalogContext);
+  assert.deepEqual(JSON.parse(JSON.stringify(rebuilt.rulers)),rulers.rulers,'Published ruler catalog must reconstruct every online record');
+}
 const ids = (rows, label) => {
   assert(Array.isArray(rows), `${label}: array required`);
   const result = new Set();
