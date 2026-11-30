@@ -235,9 +235,10 @@ run(fileSource.slice(fileSource.indexOf('function renderConceptRulers15('),fileS
 run("renderConceptRulers15({title:'같은 왕'})");let section=detailBody15.children[0],links=section.children.filter(n=>n.tag==='button');assert.equal(links.length,3);assert(links[2].textContent.includes('국가 B'));assert(links[0].textContent.includes('10–20'));links[2].onclick();assert.equal(openedRuler.id,'king-b');
 run("renderConceptRulers15({title:'같은 왕'})");assert.equal(detailBody15.children.length,1,'Repeated rendering must not duplicate ruler sections');
 detailBody15.children=[];run("renderConceptRulers15({title:'같은 왕',ruler_ids:['missing']})");assert(detailBody15.children[0].children.some(n=>n.textContent.includes('공통 연표에 없어')));
-let refreshes=0,renderedGroups=[],modal=element('rulerDialog');modal.open=false;modal.showModal=()=>{modal.open=true;};Object.assign(sandbox,{refreshRulers10:()=>refreshes++,renderRulers:group=>renderedGroups.push(group)});element('rulerGroup').value='국가 A';
+let refreshes=0,renderedGroups=[],modal=element('rulerDialog'),rulerScroll15={scrollTop:999};modal.open=false;modal.showModal=()=>{modal.open=true;};modal.querySelector=()=>rulerScroll15;Object.assign(sandbox,{refreshRulers10:()=>refreshes++,renderRulers:group=>renderedGroups.push(group)});element('rulerGroup').value='국가 A';
 run(fileSource.split(/\r?\n/).find(line=>line.startsWith('function openRulerTimeline15(')));for(let m of ['history','mind']){sandbox.mode=m;modal.open=false;run('openRulerTimeline15()');assert(modal.open);}
 assert.deepEqual(renderedGroups,['국가 A','국가 A']);assert.equal(refreshes,2);
+assert.equal(rulerScroll15.scrollTop,0,'General timeline opens at country selector instead of a stale deep reign scroll');
 const guideContext=vm.createContext({JSON,parts:m=>({pub:m==='mind'?mind:history}),dataFor:(_,m)=>m==='mind'?mind:history,publishedH:history,publishedM:mind,regionNames:{},template:history,RULERS:[...publicRulers,privateRuler],rulerPublished10:()=>({rulers:publicRulers})});
 vm.runInContext(fileSource.split(/\r?\n/).find(line=>line.startsWith('function rulerGuideIndex15(')),guideContext);
 vm.runInContext(html.slice(html.indexOf('function extractionGuide('),html.indexOf("$('promptJsonBtn').onclick=")),guideContext);

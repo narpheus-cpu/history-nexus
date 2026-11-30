@@ -6,7 +6,9 @@
 - 공통 상단 지도자 연표 버튼 및 설정 미리보기가 동일 openRulerTimeline15 경로 사용. 두 화면의 파일/활성 상태 공유, 현재 역사·개념 JSON 표시 범위와 독립적으로 온라인+활성 로컬 연표 적용. 기존 사건 XLSX 연표 생성과 구별.
 - conceptRulers15: 개념 title/aliases와 지도자 name/aliases를 NFKC/공백·기존 표준화 기준으로 전체 일치. 본문 부분 일치는 사용하지 않음. 명시한 ruler_ids가 있으면 해당 ID만 우선하며 누락 ID는 안내. 동명이인/복위는 국가·왕조·기간과 별도 ID를 유지해 후보 버튼으로 제공. 선택 시 기존 openRuler 팝업·해당 재위 강조·상세 복귀 유지.
 - 개념 ruler_ids 형식/중복 검사 및 추출 지침에 선택 필드 설명 추가. 두 모드 생성 프롬프트의 rulers 색인을 공통 helper로 제공하고 온라인용에는 공개 연표만 사용하여 로컬 이름 노출 방지. 기존 기본 JSON/로컬 원본/저장 키는 변경하지 않음.
-- 회귀 검사 및 실제 HTTPS 두 모드/개념명 연결 검증 진행. PWA 캐시 history-nexus-v08-15. 대규모 이름 색인 캐시/동명이인 선택 저장 및 기존 역사 설명의 부분 일치 개선은 후속 과제.
+- 검증: 네 개 Node 검사 통과. 전체 일치/별칭/NFKC/동명이인/복위/부분 일치 배제/명시 ID 우선·누락 및 잘못된 ID 형식, 실제 상세 버튼 렌더러·핸들러, 두 모드 공통 팝업 및 생성 프롬프트의 공개/로컬 색인 분리를 검사. 기능 e4dfdcd 배포 작업 46374003274 success.
+- HTTPS 실제 확인: 기존 등록 651개 재위 구간이 두 모드에서 동일하게 열림. 로컬 책의 헨리 7세 개념에서 국가·왕조·기간 버튼 → 재위 팝업 및 해당 구간 강조 확인, Escape로 닫은 뒤 개념 선택 유지. 144개·215개/역사 47개·44개 유지. 제임스 2세는 현재 등록 연표에 없으므로 링크가 없으며 외부 사실을 생성해 추가하지 않음. 390×844 공통 메뉴·연표 실행 확인 및 화면 크기 복원, 현재 error 로그 없음.
+- 실제 긴 연표의 하단 구간으로 이동하면 기존 닫기 버튼이 스크롤 밖으로 사라져 닫기 클릭이 불안정한 문제가 드러남. 연표 내부를 단일 스크롤 영역으로 정리하고 닫기 버튼을 상단 고정, 전체 연표 열기는 국가 선택 위치부터 보이도록 보정. 최종 보정 화면 확인 후 기록할 것. PWA 캐시 history-nexus-v08-16. 대규모 이름 색인 캐시/동명이인 선택 저장 및 기존 역사 설명의 부분 일치 개선은 후속 과제.
 
 ## 이전 UI 보정 — JSON 샘플/생성 프롬프트 바로가기
 - 사용자 보고: 샘플 다운로드·생성 프롬프트가 업로드 대화상자 안에만 있어 설정에서 바로 찾기 어려움. 두 모드의 설정 → JSON 데이터 관리에 JSON 샘플다운로드 / JSON 생성프롬프트 버튼을 별도 행으로 추가. 기존 업로드/다운로드/이름변경/삭제 순서 및 업로드 대화상자 내부 기능은 유지.
@@ -95,7 +97,7 @@
 - data/database.json: schema_version 1, events/relations/sources (47/44/1). 지역 열거형 regionNames, fullRegionOrder. 사건 날짜는 date, start_year, end_year; 일부 기존 start_year 소수점은 배치용 값. 중요도 정수 1~5.
 - data/mindmap.json: schema_version 1, kind mindmap, concepts/relations. history_id/concept_id 선택. 관계 from/to/type/description.
 - data/rulers.json: 재위 구간별 id, name, group, dynasty, start, end, aliases/epithet/person_id/dynasty_parent 선택. 20개 샘플; 연표의 완전성이나 사실 검증을 보장하지 않음.
-- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-14. 앱 scope/id 유지.
+- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-16. 앱 scope/id 유지.
 - README.md: 실행과 배포, 이전 버전 변경사항. 이 문서가 최신 유지보수 기준.
 - tests/smoke.py: Chromium 직접 HTML 로딩과 모의 localStorage의 회귀 테스트. Python playwright 및 Chromium 필요. 실제 원격 접근은 테스트하지 않음.
 
