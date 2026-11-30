@@ -4,7 +4,7 @@
 const HISTORY_CONTRACT22={required:['id','title','start_year','region','importance','description'],precision:['exact','approximate','unknown'],temporalKinds:['point','period','open']};
 // Geographic navigation aliases only. Original polity/dynasty/reign records stay unchanged.
 const RULER_GROUP_ALIASES24={'대한민국':'한반도','페르시아':'이란','수코타이 왕국':'태국','아유타야 왕국':'태국','톤부리 왕국':'태국'};
-function rulerGroup24(value){let name=String(value||'').trim();return RULER_GROUP_ALIASES24[name]||name;}
+function rulerGroup24(value){let name=String(value||'').trim();return Object.hasOwn(RULER_GROUP_ALIASES24,name)?RULER_GROUP_ALIASES24[name]:name;}
 function historyDateInfo22(event){
   let label=typeof event?.date==='string'?event.date:'',precision=event?.date_precision;
   if(!precision)precision=/미상|불명|미확정|알 수 없|불확실/.test(label)?'unknown':/근사|추정|무렵|대략|전후|초반|중반|후반|전반|\d+\s*세기|\d{2,}\s*년대|(?:년|월|일)\s*경/.test(label)?'approximate':'exact';
