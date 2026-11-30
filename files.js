@@ -72,7 +72,8 @@ function filePatch09(value){assertSafeData08(value);let patch=structuredClone(va
 function singleRegisteredData23(entry,context,m){
   let spec=fileSpec09(m);if(!entry)return structuredClone(spec.empty);
   let patch=filePatch09(entry.patch),result=spec.merge(spec.empty,patch);
-  if(!result.errors.length)return patch;
+  let sources=new Set((patch.sources||[]).map(row=>row.id)),missingSource=m==='history'&&[...(patch.events||[]),...(patch.relations||[])].some(row=>[...(row.sources||[]),...[...(row.interpretations||[]),...(row.evidence_records||[])].flatMap(record=>record.sources||[])].some(id=>!sources.has(id)));
+  if(!result.errors.length&&!missingSource)return patch;
   // Older registrations may be partial patches. Resolve only their required references.
   if(m==='rulers')throw Error(result.errors.join('\n'));
   return materializeFile09(typeof context==='function'?context():context,patch,m);
