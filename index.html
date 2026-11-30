@@ -1621,8 +1621,8 @@ function mindShells11(graph,network,root,allowed){
     let maxW=Math.max(...rows.map(c=>mindSize11(c).w)),circumference=(maxW+85)*rows.length;
     let directional=hop===1&&rows.some(c=>sector(c)!==1),slots=Array.from({length:rows.length*(directional?2:1)},(_,i)=>2*Math.PI*i/(rows.length*(directional?2:1))-Math.PI/2),angles=new Map();
     if(directional){for(let kind of [0,2])for(let c of rows.filter(c=>sector(c)===kind)){let target=kind===0?-Math.PI/2:Math.PI/2;slots.sort((a,b)=>Math.abs(Math.atan2(Math.sin(a-target),Math.cos(a-target)))-Math.abs(Math.atan2(Math.sin(b-target),Math.cos(b-target))));angles.set(c.id,slots.shift());}slots.sort((a,b)=>a-b);for(let c of rows.filter(c=>sector(c)===1))angles.set(c.id,slots.shift());}
-    radius=Math.max(radius+430,circumference/(directional?Math.PI:2*Math.PI)+95);
-    for(let [i,c] of rows.entries()){let a=angles.get(c.id)??(2*Math.PI*i/rows.length-Math.PI/2),related=cost.get(c.id)/hop,rr=radius+(related-1)*19;
+    radius=Math.max(radius+300,circumference/(directional?Math.PI:2*Math.PI)+95);
+    for(let [i,c] of rows.entries()){let a=angles.get(c.id)??(2*Math.PI*i/rows.length+(rows.length===1?angle(c):0)),related=cost.get(c.id)/hop,rr=radius+(related-1)*19;
       // Direct parents stay above the center, direct children below it.
       if(hop===1&&rows.length===1){if(c.parent_ids?.includes(root))a=Math.PI/2;else if(graph.by.get(root)?.parent_ids?.includes(c.id))a=-Math.PI/2;}
       positions.set(c.id,{x:Math.cos(a)*rr,y:Math.sin(a)*rr,hop,radius:rr});
@@ -1664,7 +1664,7 @@ function mindSingleBook11(){let scope=$('mindScope').value;if(scope==='file')ret
 function mindMode11(){return mindLayoutMode11==='auto'?(mindSingleBook11()?'author':'network'):mindLayoutMode11;}
 function mindEdgeStyle11(r){let type=r.type||'',contrast=/대조|반대|대립/.test(type),hierarchy=/포함|구성|상위|하위/.test(type),causal=/인과|영향|변화|배경/.test(type);return {dash:contrast?'9 5':hierarchy?'3 4':'',arrow:!contrast&&(hierarchy||causal||/사례|방법/.test(type)),color:contrast?'#8c4768':hierarchy?'#71836a':'#7a8ea6',width:1+mindWeight11(r)*.65};}
 function mindZoomDetail11(){
-  if(!mindResult11)return;let overview=mindCamera.k<.20,medium=mindCamera.k<.42,visible=new Set();
+  if(!mindResult11)return;let overview=mindCamera.k<.20&&mindData.concepts.length>30,medium=mindCamera.k<.42,visible=new Set();
   for(let el of mw.querySelectorAll('.mind-node')){let c=mindResult11.graph.by.get(el.dataset.id),show=!overview||c.id===mindResult11.root||c.id===mindSelected||mindResult11.clusters.some(g=>g.root===c.id)||c.is_core;el.style.display=show?'':'none';if(show)visible.add(c.id);el.classList.toggle('mind-compact11',medium);}
   for(let el of mw.querySelectorAll('.mind-edge')){el.style.display=visible.has(el.dataset.from)&&visible.has(el.dataset.to)?'':'none';let incident=el.dataset.from===mindSelected||el.dataset.to===mindSelected,near=mindPositions.get(el.dataset.from)?.hop<=1&&mindPositions.get(el.dataset.to)?.hop<=1;el.style.opacity=mindMode11()==='focus'?(incident?'1':near?'.25':'.06'):'.65';}
   // Screen-sized annotations retain leader lines to the actual field centers.
