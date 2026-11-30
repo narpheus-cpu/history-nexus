@@ -5,236 +5,6 @@
   "notes": "기능 검증용 일부 재위 정보. 별도 역사적 검증 미실시.",
   "rulers": [
     {
-      "id": "william1",
-      "name": "윌리엄 1세",
-      "aliases": [
-        "정복왕 윌리엄"
-      ],
-      "epithet": "정복왕",
-      "group": "잉글랜드",
-      "dynasty": "노르만 왕조",
-      "start": 1066,
-      "end": 1087,
-      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp",
-      "evidence": "Kings and Queens from 1066의 William I 항목; Kings & Queens의 해당 인물 행(왕가 분류)."
-    },
-    {
-      "id": "henry2",
-      "name": "헨리 2세",
-      "epithet": "",
-      "group": "잉글랜드",
-      "dynasty": "플랜태저넷 왕조",
-      "start": 1154,
-      "end": 1189,
-      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp",
-      "evidence": "Kings and Queens from 1066의 Henry II 항목; Kings & Queens의 해당 인물 행(왕가 분류).",
-      "notes": "앙주 계열을 포함하는 넓은 플랜태저넷 왕조 분류를 적용. 영국 왕실 The Angevins(https://www.royal.uk/angevins?page=1) 참조."
-    },
-    {
-      "id": "edward3",
-      "name": "에드워드 3세",
-      "group": "잉글랜드",
-      "dynasty": "플랜태저넷 왕조",
-      "start": 1327,
-      "end": 1377,
-      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp",
-      "evidence": "Kings and Queens from 1066의 Edward III 항목; Kings & Queens의 해당 인물 행(왕가 분류)."
-    },
-    {
-      "id": "richard2",
-      "name": "리처드 2세",
-      "group": "잉글랜드",
-      "dynasty": "플랜태저넷 왕조",
-      "start": 1377,
-      "end": 1399,
-      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp",
-      "evidence": "Kings and Queens from 1066의 Richard II 항목; Kings & Queens의 해당 인물 행(왕가 분류)."
-    },
-    {
-      "id": "henry4",
-      "name": "헨리 4세",
-      "group": "잉글랜드",
-      "dynasty": "랭커스터 왕가",
-      "start": 1399,
-      "end": 1413,
-      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp ; 국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
-      "evidence": "Kings and Queens from 1066의 Henry IV 항목; Kings & Queens의 해당 인물 행(왕가 분류). 한반도 동시기: 왕대별 실록 편찬 시기 표의 정종 행.",
-      "dynasty_parent": "플랜태저넷 왕조",
-      "description": "재위 시작 연도 1399년 당시 한반도에서는 조선 정종 재위기였다."
-    },
-    {
-      "id": "henry5",
-      "name": "헨리 5세",
-      "group": "잉글랜드",
-      "dynasty": "랭커스터 왕가",
-      "start": 1413,
-      "end": 1422,
-      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp ; 국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
-      "evidence": "Kings and Queens from 1066의 Henry V 항목; Kings & Queens의 해당 인물 행(왕가 분류). 한반도 동시기: 왕대별 실록 편찬 시기 표의 태종 행.",
-      "dynasty_parent": "플랜태저넷 왕조",
-      "description": "재위 시작 연도 1413년 당시 한반도에서는 조선 태종 재위기였다."
-    },
-    {
-      "id": "henry6",
-      "name": "헨리 6세",
-      "group": "잉글랜드",
-      "dynasty": "랭커스터 왕가",
-      "start": 1422,
-      "end": 1461,
-      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp ; 국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
-      "evidence": "Kings and Queens from 1066의 Henry VI 항목; Kings & Queens의 해당 인물 행(왕가 분류). 한반도 동시기: 왕대별 실록 편찬 시기 표의 세종 행.",
-      "dynasty_parent": "플랜태저넷 왕조",
-      "person_id": "eng.henry6",
-      "description": "재위 시작 연도 1422년 당시 한반도에서는 조선 세종 재위기였다."
-    },
-    {
-      "id": "henry6b",
-      "name": "헨리 6세",
-      "group": "잉글랜드",
-      "dynasty": "랭커스터 왕가",
-      "start": 1470,
-      "end": 1471,
-      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp ; 국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
-      "evidence": "Kings and Queens from 1066의 Henry VI 항목; Kings & Queens의 해당 인물 행(왕가 분류). 한반도 동시기: 왕대별 실록 편찬 시기 표의 성종 행.",
-      "dynasty_parent": "플랜태저넷 왕조",
-      "person_id": "eng.henry6",
-      "notes": "복위한 별도 재위 구간.",
-      "description": "재위 시작 연도 1470년 당시 한반도에서는 조선 성종 재위기였다."
-    },
-    {
-      "id": "philip6",
-      "name": "필리프 6세",
-      "group": "프랑스",
-      "dynasty": "발루아 왕조",
-      "start": 1328,
-      "end": 1350,
-      "source": "Lumni, Chronologie des rois des Francs, puis de France — https://www.lumni.fr/article/chronologie-des-regnes-royaume-des-francs-puis-de-france",
-      "evidence": "Les Valois 절의 Philippe VI 행.",
-      "dynasty_parent": "카페 왕조"
-    },
-    {
-      "id": "john2",
-      "name": "장 2세",
-      "epithet": "선량왕",
-      "group": "프랑스",
-      "dynasty": "발루아 왕조",
-      "start": 1350,
-      "end": 1364,
-      "source": "Lumni, Chronologie des rois des Francs, puis de France — https://www.lumni.fr/article/chronologie-des-regnes-royaume-des-francs-puis-de-france",
-      "evidence": "Les Valois 절의 Jean II 행.",
-      "dynasty_parent": "카페 왕조"
-    },
-    {
-      "id": "charles5",
-      "name": "샤를 5세",
-      "epithet": "현명왕",
-      "group": "프랑스",
-      "dynasty": "발루아 왕조",
-      "start": 1364,
-      "end": 1380,
-      "source": "Lumni, Chronologie des rois des Francs, puis de France — https://www.lumni.fr/article/chronologie-des-regnes-royaume-des-francs-puis-de-france",
-      "evidence": "Les Valois 절의 Charles V 행.",
-      "dynasty_parent": "카페 왕조"
-    },
-    {
-      "id": "charles6",
-      "name": "샤를 6세",
-      "group": "프랑스",
-      "dynasty": "발루아 왕조",
-      "start": 1380,
-      "end": 1422,
-      "source": "Lumni, Chronologie des rois des Francs, puis de France — https://www.lumni.fr/article/chronologie-des-regnes-royaume-des-francs-puis-de-france",
-      "evidence": "Les Valois 절의 Charles VI 행.",
-      "dynasty_parent": "카페 왕조"
-    },
-    {
-      "id": "charles7",
-      "name": "샤를 7세",
-      "epithet": "승리왕",
-      "group": "프랑스",
-      "dynasty": "발루아 왕조",
-      "start": 1422,
-      "end": 1461,
-      "source": "Lumni, Chronologie des rois des Francs, puis de France — https://www.lumni.fr/article/chronologie-des-regnes-royaume-des-francs-puis-de-france ; 국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
-      "evidence": "Les Valois 절의 Charles VII 행. 한반도 동시기: 왕대별 실록 편찬 시기 표의 세종 행.",
-      "dynasty_parent": "카페 왕조",
-      "description": "재위 시작 연도 1422년 당시 한반도에서는 조선 세종 재위기였다."
-    },
-    {
-      "id": "clement5",
-      "name": "클레멘스 5세",
-      "group": "교황권",
-      "dynasty": "아비뇽 교황청",
-      "start": 1305,
-      "end": 1314,
-      "source": "교황청, Pontiffs — https://www.vatican.va/content/vatican/en/holy-father.html",
-      "evidence": "Pontiffs 표 제195번 Clement V 행(선출 및 종료 일자).",
-      "notes": "왕조가 아닌 교황청의 역사적 계열로 분류."
-    },
-    {
-      "id": "gregory11",
-      "name": "그레고리우스 11세",
-      "group": "교황권",
-      "dynasty": "아비뇽·로마 교황청",
-      "start": 1370,
-      "end": 1378,
-      "source": "교황청, Pontiffs — https://www.vatican.va/content/vatican/en/holy-father.html",
-      "evidence": "Pontiffs 표 제201번 Gregory XI 행(선출 및 종료 일자).",
-      "notes": "왕조가 아닌 교황청의 역사적 계열로 분류."
-    },
-    {
-      "id": "urban6",
-      "name": "우르바누스 6세",
-      "group": "교황권",
-      "dynasty": "로마 계열",
-      "start": 1378,
-      "end": 1389,
-      "source": "교황청, Pontiffs — https://www.vatican.va/content/vatican/en/holy-father.html",
-      "evidence": "Pontiffs 표 제202번 Urban VI 행(선출 및 종료 일자).",
-      "notes": "왕조가 아닌 교황청의 역사적 계열로 분류."
-    },
-    {
-      "id": "clement7",
-      "name": "클레멘스 7세",
-      "group": "교황권",
-      "dynasty": "아비뇽 대립교황 계열",
-      "start": 1378,
-      "end": 1394,
-      "source": "New Catholic Encyclopedia, Western Schism — https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/western-schism",
-      "evidence": "List of Popes During the Schism — Avignonese obedience, Clement VII 행.",
-      "notes": "대립교황으로 로마 계열 교황과 동시기에 경쟁. 정통 교황과 구별."
-    },
-    {
-      "id": "sejong",
-      "name": "세종",
-      "group": "한반도",
-      "dynasty": "조선 왕조",
-      "start": 1418,
-      "end": 1450,
-      "source": "국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
-      "evidence": "왕대별(제1대~제25대) 실록 편찬 시기 표 제4대 세종 행."
-    },
-    {
-      "id": "munjong",
-      "name": "문종",
-      "group": "한반도",
-      "dynasty": "조선 왕조",
-      "start": 1450,
-      "end": 1452,
-      "source": "국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
-      "evidence": "왕대별(제1대~제25대) 실록 편찬 시기 표 제5대 문종 행."
-    },
-    {
-      "id": "danjong",
-      "name": "단종",
-      "group": "한반도",
-      "dynasty": "조선 왕조",
-      "start": 1452,
-      "end": 1455,
-      "source": "국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
-      "evidence": "왕대별(제1대~제25대) 실록 편찬 시기 표 제6대 단종 행."
-    },
-    {
       "id": "en.egbert",
       "name": "에그버트",
       "group": "잉글랜드",
@@ -477,6 +247,20 @@
       "evidence": "Harold II (Jan–Oct 1066) 항목."
     },
     {
+      "id": "william1",
+      "name": "윌리엄 1세",
+      "group": "잉글랜드",
+      "dynasty": "노르만 왕조",
+      "start": 1066,
+      "end": 1087,
+      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp",
+      "evidence": "Kings and Queens from 1066의 William I 항목; Kings & Queens의 해당 인물 행(왕가 분류).",
+      "aliases": [
+        "정복왕 윌리엄"
+      ],
+      "epithet": "정복왕"
+    },
+    {
       "id": "william2",
       "name": "윌리엄 2세",
       "group": "잉글랜드",
@@ -506,6 +290,17 @@
       "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp",
       "evidence": "Kings and Queens from 1066의 Stephen and Matilda 항목; Kings & Queens의 해당 인물 행(왕가 분류).",
       "notes": "마틸다의 경쟁 왕위 주장은 별도 자료의 확정된 재위 구간으로 확인하지 못하여 제외. 영국 왕실 Stephen and Matilda 항목 참조."
+    },
+    {
+      "id": "henry2",
+      "name": "헨리 2세",
+      "group": "잉글랜드",
+      "dynasty": "플랜태저넷 왕조",
+      "start": 1154,
+      "end": 1189,
+      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp",
+      "evidence": "Kings and Queens from 1066의 Henry II 항목; Kings & Queens의 해당 인물 행(왕가 분류).",
+      "notes": "앙주 계열을 포함하는 넓은 플랜태저넷 왕조 분류를 적용. 영국 왕실 The Angevins(https://www.royal.uk/angevins?page=1) 참조."
     },
     {
       "id": "richard1",
@@ -560,6 +355,63 @@
       "evidence": "Kings and Queens from 1066의 Edward II 항목; Kings & Queens의 해당 인물 행(왕가 분류)."
     },
     {
+      "id": "edward3",
+      "name": "에드워드 3세",
+      "group": "잉글랜드",
+      "dynasty": "플랜태저넷 왕조",
+      "start": 1327,
+      "end": 1377,
+      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp",
+      "evidence": "Kings and Queens from 1066의 Edward III 항목; Kings & Queens의 해당 인물 행(왕가 분류)."
+    },
+    {
+      "id": "richard2",
+      "name": "리처드 2세",
+      "group": "잉글랜드",
+      "dynasty": "플랜태저넷 왕조",
+      "start": 1377,
+      "end": 1399,
+      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp",
+      "evidence": "Kings and Queens from 1066의 Richard II 항목; Kings & Queens의 해당 인물 행(왕가 분류)."
+    },
+    {
+      "id": "henry4",
+      "name": "헨리 4세",
+      "group": "잉글랜드",
+      "dynasty": "랭커스터 왕가",
+      "start": 1399,
+      "end": 1413,
+      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp ; 국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
+      "evidence": "Kings and Queens from 1066의 Henry IV 항목; Kings & Queens의 해당 인물 행(왕가 분류). 한반도 동시기: 왕대별 실록 편찬 시기 표의 정종 행.",
+      "dynasty_parent": "플랜태저넷 왕조",
+      "description": "재위 시작 연도 1399년 당시 한반도에서는 조선 정종 재위기였다."
+    },
+    {
+      "id": "henry5",
+      "name": "헨리 5세",
+      "group": "잉글랜드",
+      "dynasty": "랭커스터 왕가",
+      "start": 1413,
+      "end": 1422,
+      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp ; 국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
+      "evidence": "Kings and Queens from 1066의 Henry V 항목; Kings & Queens의 해당 인물 행(왕가 분류). 한반도 동시기: 왕대별 실록 편찬 시기 표의 태종 행.",
+      "dynasty_parent": "플랜태저넷 왕조",
+      "description": "재위 시작 연도 1413년 당시 한반도에서는 조선 태종 재위기였다."
+    },
+    {
+      "id": "henry6",
+      "name": "헨리 6세",
+      "group": "잉글랜드",
+      "dynasty": "랭커스터 왕가",
+      "start": 1422,
+      "end": 1461,
+      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp ; 국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
+      "evidence": "Kings and Queens from 1066의 Henry VI 항목; Kings & Queens의 해당 인물 행(왕가 분류). 한반도 동시기: 왕대별 실록 편찬 시기 표의 세종 행.",
+      "dynasty_parent": "플랜태저넷 왕조",
+      "person_id": "eng.henry6",
+      "description": "재위 시작 연도 1422년 당시 한반도에서는 조선 세종 재위기였다."
+    },
+    {
       "id": "edward4",
       "name": "에드워드 4세",
       "group": "잉글랜드",
@@ -571,6 +423,20 @@
       "dynasty_parent": "플랜태저넷 왕조",
       "person_id": "eng.edward4",
       "description": "재위 시작 연도 1461년 당시 한반도에서는 조선 세조 재위기였다."
+    },
+    {
+      "id": "henry6b",
+      "name": "헨리 6세",
+      "group": "잉글랜드",
+      "dynasty": "랭커스터 왕가",
+      "start": 1470,
+      "end": 1471,
+      "source": "영국 왕실, Kings and Queens from 1066 — https://www.royal.uk/kings-and-queens-1066 ; Britroyals, Kings & Queens — https://www.britroyals.com/rulers.asp ; 국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
+      "evidence": "Kings and Queens from 1066의 Henry VI 항목; Kings & Queens의 해당 인물 행(왕가 분류). 한반도 동시기: 왕대별 실록 편찬 시기 표의 성종 행.",
+      "dynasty_parent": "플랜태저넷 왕조",
+      "person_id": "eng.henry6",
+      "notes": "복위한 별도 재위 구간.",
+      "description": "재위 시작 연도 1470년 당시 한반도에서는 조선 성종 재위기였다."
     },
     {
       "id": "edward4b",
@@ -1496,6 +1362,52 @@
       "notes": "출처는 단독 통치 시작 연도를 채택하며 초기 공동 통치 기간은 이 목록에 포함하지 않음."
     },
     {
+      "id": "philip6",
+      "name": "필리프 6세",
+      "group": "프랑스",
+      "dynasty": "발루아 왕조",
+      "start": 1328,
+      "end": 1350,
+      "source": "Lumni, Chronologie des rois des Francs, puis de France — https://www.lumni.fr/article/chronologie-des-regnes-royaume-des-francs-puis-de-france",
+      "evidence": "Les Valois 절의 Philippe VI 행.",
+      "dynasty_parent": "카페 왕조"
+    },
+    {
+      "id": "john2",
+      "name": "장 2세",
+      "group": "프랑스",
+      "dynasty": "발루아 왕조",
+      "start": 1350,
+      "end": 1364,
+      "source": "Lumni, Chronologie des rois des Francs, puis de France — https://www.lumni.fr/article/chronologie-des-regnes-royaume-des-francs-puis-de-france",
+      "evidence": "Les Valois 절의 Jean II 행.",
+      "dynasty_parent": "카페 왕조",
+      "epithet": "선량왕"
+    },
+    {
+      "id": "charles5",
+      "name": "샤를 5세",
+      "group": "프랑스",
+      "dynasty": "발루아 왕조",
+      "start": 1364,
+      "end": 1380,
+      "source": "Lumni, Chronologie des rois des Francs, puis de France — https://www.lumni.fr/article/chronologie-des-regnes-royaume-des-francs-puis-de-france",
+      "evidence": "Les Valois 절의 Charles V 행.",
+      "dynasty_parent": "카페 왕조",
+      "epithet": "현명왕"
+    },
+    {
+      "id": "charles6",
+      "name": "샤를 6세",
+      "group": "프랑스",
+      "dynasty": "발루아 왕조",
+      "start": 1380,
+      "end": 1422,
+      "source": "Lumni, Chronologie des rois des Francs, puis de France — https://www.lumni.fr/article/chronologie-des-regnes-royaume-des-francs-puis-de-france",
+      "evidence": "Les Valois 절의 Charles VI 행.",
+      "dynasty_parent": "카페 왕조"
+    },
+    {
       "id": "fr.henry6.rival",
       "name": "헨리 6세",
       "group": "프랑스",
@@ -1507,6 +1419,19 @@
       "person_id": "eng.henry6",
       "dynasty_parent": "플랜태저넷 왕조",
       "notes": "트루아 조약 지지 세력의 경쟁 통치 기간. 프랑스 전체의 단독 재위가 아니며 샤를 7세와 겹침. 1453은 해당 자료의 전시 경쟁 통치 종료 기준이지 왕위 주장 포기 연도가 아님.",
+      "description": "재위 시작 연도 1422년 당시 한반도에서는 조선 세종 재위기였다."
+    },
+    {
+      "id": "charles7",
+      "name": "샤를 7세",
+      "group": "프랑스",
+      "dynasty": "발루아 왕조",
+      "start": 1422,
+      "end": 1461,
+      "source": "Lumni, Chronologie des rois des Francs, puis de France — https://www.lumni.fr/article/chronologie-des-regnes-royaume-des-francs-puis-de-france ; 국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
+      "evidence": "Les Valois 절의 Charles VII 행. 한반도 동시기: 왕대별 실록 편찬 시기 표의 세종 행.",
+      "dynasty_parent": "카페 왕조",
+      "epithet": "승리왕",
       "description": "재위 시작 연도 1422년 당시 한반도에서는 조선 세종 재위기였다."
     },
     {
@@ -4032,6 +3957,17 @@
       "evidence": "Pontiffs 표 제194번 행, PAPAL NAME / BEGINNING PONTIFICATE / END PONTIFICATE 열."
     },
     {
+      "id": "clement5",
+      "name": "클레멘스 5세",
+      "group": "교황권",
+      "dynasty": "아비뇽 교황청",
+      "start": 1305,
+      "end": 1314,
+      "source": "교황청, Pontiffs — https://www.vatican.va/content/vatican/en/holy-father.html",
+      "evidence": "Pontiffs 표 제195번 Clement V 행(선출 및 종료 일자).",
+      "notes": "왕조가 아닌 교황청의 역사적 계열로 분류."
+    },
+    {
       "id": "pope.john22",
       "name": "요한 22세",
       "group": "교황권",
@@ -4096,6 +4032,39 @@
       "source": "교황청, Pontiffs — https://www.vatican.va/content/vatican/en/holy-father.html",
       "evidence": "Pontiffs 표 제200번 Urban V 행(선출 및 종료 일자).",
       "notes": "왕조가 아닌 교황청의 역사적 계열로 분류."
+    },
+    {
+      "id": "gregory11",
+      "name": "그레고리우스 11세",
+      "group": "교황권",
+      "dynasty": "아비뇽·로마 교황청",
+      "start": 1370,
+      "end": 1378,
+      "source": "교황청, Pontiffs — https://www.vatican.va/content/vatican/en/holy-father.html",
+      "evidence": "Pontiffs 표 제201번 Gregory XI 행(선출 및 종료 일자).",
+      "notes": "왕조가 아닌 교황청의 역사적 계열로 분류."
+    },
+    {
+      "id": "urban6",
+      "name": "우르바누스 6세",
+      "group": "교황권",
+      "dynasty": "로마 계열",
+      "start": 1378,
+      "end": 1389,
+      "source": "교황청, Pontiffs — https://www.vatican.va/content/vatican/en/holy-father.html",
+      "evidence": "Pontiffs 표 제202번 Urban VI 행(선출 및 종료 일자).",
+      "notes": "왕조가 아닌 교황청의 역사적 계열로 분류."
+    },
+    {
+      "id": "clement7",
+      "name": "클레멘스 7세",
+      "group": "교황권",
+      "dynasty": "아비뇽 대립교황 계열",
+      "start": 1378,
+      "end": 1394,
+      "source": "New Catholic Encyclopedia, Western Schism — https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/western-schism",
+      "evidence": "List of Popes During the Schism — Avignonese obedience, Clement VII 행.",
+      "notes": "대립교황으로 로마 계열 교황과 동시기에 경쟁. 정통 교황과 구별."
     },
     {
       "id": "pope.boniface9",
@@ -6821,6 +6790,36 @@
       "source": "한국민족문화대백과사전, 태종 — https://encykorea.aks.ac.kr/Article/E0059039",
       "evidence": "태종 항목의 태종 재위 기간 명시 부분.",
       "notes": "실록 수록 시작 연도와 구별하여 인물 항목의 실제 재위 시작 연도를 적용."
+    },
+    {
+      "id": "sejong",
+      "name": "세종",
+      "group": "한반도",
+      "dynasty": "조선 왕조",
+      "start": 1418,
+      "end": 1450,
+      "source": "국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
+      "evidence": "왕대별(제1대~제25대) 실록 편찬 시기 표 제4대 세종 행."
+    },
+    {
+      "id": "munjong",
+      "name": "문종",
+      "group": "한반도",
+      "dynasty": "조선 왕조",
+      "start": 1450,
+      "end": 1452,
+      "source": "국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
+      "evidence": "왕대별(제1대~제25대) 실록 편찬 시기 표 제5대 문종 행."
+    },
+    {
+      "id": "danjong",
+      "name": "단종",
+      "group": "한반도",
+      "dynasty": "조선 왕조",
+      "start": 1452,
+      "end": 1455,
+      "source": "국가기록원, 실록은 누가 기록했을까 — https://theme.archives.go.kr/next/sillok/sub2_2.do",
+      "evidence": "왕대별(제1대~제25대) 실록 편찬 시기 표 제6대 단종 행."
     },
     {
       "id": "joseon.sejo",
@@ -15199,186 +15198,6 @@
   "file_catalog": {
     "version": 1,
     "files": [
-      {
-        "id": "legacy",
-        "name": "온라인 기본 데이터",
-        "patch": {
-          "schema_version": 1,
-          "kind": "rulers",
-          "sample": true,
-          "notes": "기능 검증용 일부 재위 정보. 별도 역사적 검증 미실시.",
-          "rulers": [
-            {
-              "id": "william1",
-              "name": "윌리엄 1세",
-              "aliases": [
-                "정복왕 윌리엄"
-              ],
-              "epithet": "정복왕",
-              "group": "잉글랜드",
-              "dynasty": "노르만 왕조",
-              "start": 1066,
-              "end": 1087
-            },
-            {
-              "id": "henry2",
-              "name": "헨리 2세",
-              "epithet": "",
-              "group": "잉글랜드",
-              "dynasty": "플랜태저넷 왕조",
-              "start": 1154,
-              "end": 1189
-            },
-            {
-              "id": "edward3",
-              "name": "에드워드 3세",
-              "group": "잉글랜드",
-              "dynasty": "플랜태저넷 왕조",
-              "start": 1327,
-              "end": 1377
-            },
-            {
-              "id": "richard2",
-              "name": "리처드 2세",
-              "group": "잉글랜드",
-              "dynasty": "플랜태저넷 왕조",
-              "start": 1377,
-              "end": 1399
-            },
-            {
-              "id": "henry4",
-              "name": "헨리 4세",
-              "group": "잉글랜드",
-              "dynasty": "랭커스터 왕가",
-              "start": 1399,
-              "end": 1413
-            },
-            {
-              "id": "henry5",
-              "name": "헨리 5세",
-              "group": "잉글랜드",
-              "dynasty": "랭커스터 왕가",
-              "start": 1413,
-              "end": 1422
-            },
-            {
-              "id": "henry6",
-              "name": "헨리 6세",
-              "group": "잉글랜드",
-              "dynasty": "랭커스터 왕가",
-              "start": 1422,
-              "end": 1461
-            },
-            {
-              "id": "henry6b",
-              "name": "헨리 6세",
-              "group": "잉글랜드",
-              "dynasty": "랭커스터 왕가",
-              "start": 1470,
-              "end": 1471
-            },
-            {
-              "id": "philip6",
-              "name": "필리프 6세",
-              "group": "프랑스",
-              "dynasty": "발루아 왕조",
-              "start": 1328,
-              "end": 1350
-            },
-            {
-              "id": "john2",
-              "name": "장 2세",
-              "epithet": "선량왕",
-              "group": "프랑스",
-              "dynasty": "발루아 왕조",
-              "start": 1350,
-              "end": 1364
-            },
-            {
-              "id": "charles5",
-              "name": "샤를 5세",
-              "epithet": "현명왕",
-              "group": "프랑스",
-              "dynasty": "발루아 왕조",
-              "start": 1364,
-              "end": 1380
-            },
-            {
-              "id": "charles6",
-              "name": "샤를 6세",
-              "group": "프랑스",
-              "dynasty": "발루아 왕조",
-              "start": 1380,
-              "end": 1422
-            },
-            {
-              "id": "charles7",
-              "name": "샤를 7세",
-              "epithet": "승리왕",
-              "group": "프랑스",
-              "dynasty": "발루아 왕조",
-              "start": 1422,
-              "end": 1461
-            },
-            {
-              "id": "clement5",
-              "name": "클레멘스 5세",
-              "group": "교황권",
-              "dynasty": "아비뇽 교황청",
-              "start": 1305,
-              "end": 1314
-            },
-            {
-              "id": "gregory11",
-              "name": "그레고리우스 11세",
-              "group": "교황권",
-              "dynasty": "아비뇽·로마 교황청",
-              "start": 1370,
-              "end": 1378
-            },
-            {
-              "id": "urban6",
-              "name": "우르바누스 6세",
-              "group": "교황권",
-              "dynasty": "로마 계열",
-              "start": 1378,
-              "end": 1389
-            },
-            {
-              "id": "clement7",
-              "name": "클레멘스 7세",
-              "group": "교황권",
-              "dynasty": "아비뇽 대립교황 계열",
-              "start": 1378,
-              "end": 1394
-            },
-            {
-              "id": "sejong",
-              "name": "세종",
-              "group": "한반도",
-              "dynasty": "조선 왕조",
-              "start": 1418,
-              "end": 1450
-            },
-            {
-              "id": "munjong",
-              "name": "문종",
-              "group": "한반도",
-              "dynasty": "조선 왕조",
-              "start": 1450,
-              "end": 1452
-            },
-            {
-              "id": "danjong",
-              "name": "단종",
-              "group": "한반도",
-              "dynasty": "조선 왕조",
-              "start": 1452,
-              "end": 1455
-            }
-          ]
-        }
-      },
       {
         "id": "db6aa70e-c046-4466-81c9-0b7b78f52677",
         "name": "rulers_world_extended_v2.json",
@@ -30582,5 +30401,5 @@
       }
     ]
   },
-  "revision": "2026-11-30T08:16:20.410Z"
+  "revision": "2026-11-30T08:31:40.066Z"
 }
