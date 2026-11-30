@@ -76,6 +76,57 @@ function materializeFile09(context,input,m){
   let result=spec.merge(spec.empty,patch);if(result.errors.length)throw Error(result.errors.join('\n'));return result.out;
 }
 
+// Shared upload pipeline: local writes are atomic; a network write is an independent second phase.
+function normalizeGitConfig16(value){
+  let repo=String(value.repo||'').trim(),branch=String(value.branch||'').trim()||'main',token=String(value.token||'').trim();
+  if(/^https:\/\//i.test(repo)){let url;try{url=new URL(repo);}catch{throw Error('GitHub 저장소 주소 형식을 확인해.');}if(url.hostname!=='github.com'||url.username||url.password||url.search||url.hash)throw Error('https://github.com/소유자/저장소 주소를 입력해.');repo=url.pathname;}
+  repo=repo.replace(/^\/+|\/+$/g,'').replace(/\.git$/i,'');if(!/^[\w.-]+\/[\w.-]+$/.test(repo))throw Error('GitHub 관리자 설정에서 소유자/저장소를 입력해. 예: narpheus-cpu/history-nexus');
+  if(/[\x00-\x20~^:?*\[\\]/.test(branch)||branch.includes('..')||branch.startsWith('/')||branch.endsWith('/')||branch.endsWith('.'))throw Error('GitHub 브랜치 이름을 확인해.');
+  return {repo,branch,token};
+}
+function currentGitConfig16(requireToken=false){
+  let next=normalizeGitConfig16({repo:$('repo').value,branch:$('branch').value,token:$('token').value});
+  config=next;$('repo').value=next.repo;$('branch').value=next.branch;
+  try{localStorage.setItem('nexus-repo',JSON.stringify({repo:next.repo,branch:next.branch}));}catch{}
+  if(requireToken&&!next.token)throw Error('PAT가 없어. 설정 → GitHub 관리자 설정에서 PAT를 입력해. 새로고침·새 탭에서는 보안상 다시 입력해야 해.');
+  return {...next};
+}
+function localUploadDraft16(snapshot,m,patch,name,active,id){
+  let next=structuredClone(snapshot),entries=next[m]||[],duplicate=entries.find(entry=>entry.name===name&&(stable(entry.patch)===stable(patch)||(m==='mind'&&(next.mind_layout_originals_v1||[]).some(old=>old.id===entry.id&&stable(old.patch)===stable(patch)))));
+  if(duplicate)return {next,id:duplicate.id,changed:false};
+  next[m]=entries;entries.push({id,name,active,patch:structuredClone(patch)});return {next,id,changed:true};
+}
+async function saveUpload16(m,input,name,target,active=true){
+  let result={localSaved:false,remoteSaved:false,putAttempted:false,localId:null,remoteId:null,error:null};
+  if(busy){result.error='다른 저장을 처리 중이야. 완료 후 다시 시도해.';return result;}
+  if(!['local','online','both'].includes(target)){result.error='저장 위치를 확인해.';return result;}
+  if(!shelfReady08){result.error='로컬 저장소 준비 실패 또는 초기화 중이야. 원본 보호를 위해 저장을 차단했어.';return result;}
+  let patch;try{patch=filePatch09(input);name=fileName09(name);}catch(error){result.error=error.message;return result;}
+  if(target!=='local'&&!confirm(name+' 파일을 '+(target==='both'?'이 브라우저와 GitHub에 함께 저장할까?':'GitHub에 저장할까?')+' 공개 저장소라면 누구나 볼 수 있어. 선택한 JSON만 전송해.'))return {...result,cancelled:true};
+  busy=true;
+  try{
+    if(target!=='online'){
+      let draft=localUploadDraft16(shelf,m,patch,name,active,crypto.randomUUID());checkShelf07(draft.next);
+      if(draft.changed)await applyShelf07(draft.next);result.localSaved=true;result.localId=draft.id;
+    }
+    if(target!=='local'){
+      let c=cfg(),json=m==='rulers'?await remoteRulers10(c,'GET'):await remote06(c,m,'GET'),remote=m==='rulers'?rulerRemoteData10(json):validatedRemote(json,m),publication=publishFile09(remote,patch,name,m,crypto.randomUUID());
+      if(m==='rulers')checkRulerShelf10(shelf,publication.out);else validateLocalAgainst10(publication.out,shelf,m);
+      if(stable(publication.out)!==stable(remote)){publication.out.revision=new Date().toISOString();result.putAttempted=true;let body={message:'Nexus: publish selected '+m+' JSON',content:encode(JSON.stringify(publication.out,null,2)),sha:json.sha,branch:c.branch};if(m==='rulers')await remoteRulers10(c,'PUT',body);else await remote06(c,m,'PUT',body);}
+      result.remoteSaved=true;result.remoteId=publication.id;
+      if(m==='rulers')publishedRulers10=publication.out;else if(m==='mind'){publishedM=publication.out;localM=collect07(shelf,'mind');}else{publishedH=publication.out;localH=collect07(shelf,'history');}
+    }
+  }catch(error){result.error=error.message;}
+  finally{busy=false;}
+  return result;
+}
+function uploadMessage16(result,target){
+  if(result.cancelled)return '저장을 취소했어. 원본은 유지돼.';
+  let saved=[...(result.localSaved?['로컬 저장 완료']:[]),...(result.remoteSaved?['GitHub 저장 완료']:[])];
+  if(result.error){let remote=result.remoteSaved?'현재 화면 갱신 확인 필요':result.putAttempted?'GitHub 저장 완료 여부 확인 필요':'GitHub 저장 미완료';return (saved.length?saved.join(' · ')+'\n'+(target!=='local'?remote+' · ':''):'저장 실패 · 원본 유지: ')+result.error+(result.putAttempted&&!result.remoteSaved?'\n통신이 끊겼을 수 있어. GitHub 상태를 확인한 뒤 재시도해.':'')+(result.localSaved?'\n저장된 로컬 파일은 그대로 유지돼.':'');}
+  return saved.join(' · ')+(target==='local'?'\nGitHub에는 전송하지 않았어.':'\n선택한 파일만 전송했어. 다른 기기에는 Pages 배포 후 반영돼.');
+}
+
 // UI integration. Metadata never reads or publishes other browser-local files.
 let fileView09=readStore('nexus-file-view-v1',{history:null,mind:null}),renameTarget09=null,renameBusy09=false;
 let managedFile10={history:null,mind:null};
@@ -322,3 +373,50 @@ checkShelf07=function(snapshot){checkShelfBeforeRulers10(snapshot);checkRulerShe
 applyShelf07=async function(snapshot){checkRulerShelf10(snapshot,rulerPublished10());await applyShelfBeforeRulers10(snapshot);};
 renderRulers=function(group){renderRulersBefore10(group);if(!RULERS.length)$('rulerList').append(html('p','등록된 지도자 연표 데이터가 없어. 설정에서 업로드할 수 있어.','muted'));};
 setupRulerUI10();
+
+// Final upload controls for all three JSON kinds. Credentials stay in current page memory only.
+let pendingUploadSettings16=null;
+function openUploadSettings16(origin){
+  pendingUploadSettings16=origin;if(origin==='json'&&$('importDialog').open)$('importDialog').close();
+  openSettings10('github');$('uploadReturn16').hidden=false;$('token').focus();
+}
+function uploadReturn16(){
+  let origin=pendingUploadSettings16;pendingUploadSettings16=null;$('uploadReturn16').hidden=true;
+  showSettingsTab10(origin==='rulers'?'rulers':'json');if(origin==='json'){$('importDialog').showModal();targetChanged();}
+}
+async function applyJsonUpload16(){
+  if(!staged){$('importSummary').textContent='JSON 파일을 먼저 선택해.';return;}
+  let m=mode,patch=structuredClone(staged),name=$('jsonFile').files[0]?.name||'추가 데이터.json',target=$('uploadTarget').value;
+  for(let id of ['localApply','githubApply','jsonFile','uploadTarget'])$(id).disabled=true;
+  try{let result=await saveUpload16(m,patch,name,target,true);
+    if(result.localSaved||result.remoteSaved){try{selectFile09((result.remoteSaved?'online:'+result.remoteId:'local:'+result.localId),m);}catch(error){result.error=result.error||error.message;}}
+    $('importSummary').textContent=uploadMessage16(result,target);
+  }finally{for(let id of ['localApply','githubApply','jsonFile','uploadTarget'])$(id).disabled=false;}
+}
+async function applyRulerUpload16(){
+  if(!rulerStage10){$('rulerUploadStatus10').textContent='지도자 연표 JSON을 먼저 선택해.';return;}
+  let patch=structuredClone(rulerStage10),name=rulerStageName10,target=$('rulerUploadTarget10').value,active=$('rulerUseOnImport10').checked;
+  for(let id of ['rulerApply10','rulerUploadFile10','rulerUploadTarget10'])$(id).disabled=true;
+  try{let result=await saveUpload16('rulers',patch,name,target,active);
+    if(result.localSaved||result.remoteSaved){try{managedRuler10=result.remoteSaved?'online:'+result.remoteId:'local:'+result.localId;refreshActive();renderRulerManagement10();}catch(error){result.error=result.error||error.message;}}
+    $('rulerUploadStatus10').textContent=uploadMessage16(result,target);
+  }finally{for(let id of ['rulerUploadFile10','rulerUploadTarget10'])$(id).disabled=false;$('rulerApply10').disabled=!rulerStage10;}
+}
+function setupUploadControls16(){
+  readConfig=function(){return currentGitConfig16(false);};cfg=function(){return currentGitConfig16(true);};
+  if(!$('repo').value.trim())$('repo').value=config.repo||'narpheus-cpu/history-nexus';if(!$('branch').value.trim())$('branch').value=config.branch||'main';
+  for(let id of ['uploadTarget','rulerUploadTarget10'])$(id).append(new Option('GitHub와 로컬에 동시 저장','both'));
+  $('localApply').onclick=applyJsonUpload16;$('githubApply').onclick=applyJsonUpload16;$('rulerApply10').onclick=applyRulerUpload16;
+  targetChanged=function(){let target=$('uploadTarget').value,remote=target!=='local';$('localApply').classList.toggle('hidden',remote);$('githubApply').classList.toggle('hidden',!remote);$('githubApply').textContent=target==='both'?'GitHub와 로컬에 저장':'GitHub에 업로드';
+    $('uploadScopeNotice').textContent=(mode==='mind'?'MIND MAP':'HISTORY NEXUS')+' · '+(target==='both'?'선택 파일을 먼저 로컬에 보관한 뒤 GitHub에 저장해. GitHub 실패 시 로컬은 유지되고 각 결과를 따로 알려줘.':remote?'선택한 JSON만 GitHub에 저장해. 다른 로컬 파일은 전송하지 않아.':'이 브라우저 전용 저장. GitHub에 전송하지 않아.');$('jsonGitSetup16').hidden=!remote;
+    if(staged)preview06();else $('localApply').disabled=$('githubApply').disabled=true;
+  };
+  $('uploadTarget').onchange=targetChanged;
+  let setup=html('button','GitHub 관리자 설정 열기');setup.id='jsonGitSetup16';setup.type='button';setup.hidden=true;setup.onclick=()=>openUploadSettings16('json');$('uploadScopeNotice').after(setup);
+  let rulerSetup=html('button','GitHub 관리자 설정 열기');rulerSetup.id='rulerGitSetup16';rulerSetup.type='button';rulerSetup.hidden=true;rulerSetup.onclick=()=>openUploadSettings16('rulers');$('rulerUploadTarget10').parentElement.after(rulerSetup);
+  $('rulerUploadTarget10').onchange=()=>{let target=$('rulerUploadTarget10').value;$('rulerUseOnImport10').parentElement.classList.toggle('hidden',target==='online');rulerSetup.hidden=target==='local';$('rulerApply10').textContent=target==='both'?'GitHub와 로컬에 저장':target==='online'?'GitHub에 저장':'선택 JSON 적용';};
+  let returnButton=html('button','선택한 업로드로 돌아가기');returnButton.id='uploadReturn16';returnButton.type='button';returnButton.hidden=true;returnButton.onclick=uploadReturn16;$('githubSettingsPanel10').prepend(returnButton);
+  let notice=html('p','GitHub 저장은 현재 입력란의 저장소·브랜치·PAT를 바로 사용해. PAT는 보안상 새로고침·새 탭에서 사라지므로 다시 입력해. [설정 적용]을 누르지 않아도 업로드 때 현재 입력값이 반영돼.','notice');$('githubSettingsPanel10').append(notice);
+  $('promptJsonBtn').onclick=()=>{let online=$('uploadTarget').value!=='local';$('extractInfo').textContent=(mode==='mind'?'MIND MAP':'HISTORY NEXUS')+' / '+(online?'GitHub 저장용 · 온라인 색인만 포함':'로컬 저장용 · 온라인+로컬 색인 포함 — 로컬 항목명이 포함됨');$('extractText').value=extractionGuide(mode,online);$('extractDialog').showModal();};
+}
+setupUploadControls16();

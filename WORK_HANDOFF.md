@@ -1,7 +1,14 @@
 # History Nexus / Mind Map — WORK 개발 인수인계
 기준: v0.8. 기존 v0.7을 직접 수정한 보수적 업데이트. 최초 작성 당시에는 저장소 미배포였으며, 이후 상태는 아래 최신 기록을 따름.
 
-## 최신 연결 — 공통 지도자 연표와 개념명 연결
+## 최신 수정 — GitHub 설정 읽기 및 동시 저장
+- 사용자 오류: 로컬 지도자 저장은 정상이나 온라인 저장 시 설정에서 저장소/PAT를 먼저 입력하라는 오류. 원인: 기존 cfg가 DOM 입력값이 아니라 마지막 설정 적용/readConfig 시점의 config만 검사했음. 지도자·역사·마인드맵 저장 및 온라인 이름 변경/삭제 모두 같은 cfg 경로라 재현 가능. 또한 PAT는 보안상 새로고침/새 탭에서 사라지는 설계이며 미입력 상태는 자동 인증으로 우회하지 않음.
+- currentGitConfig16/cfg/readConfig 최종 래퍼가 현재 입력값을 즉시 검증/사용. 소유자/저장소 및 GitHub 저장소 URL·.git/마지막 슬래시 정규화. repo/branch만 기존 nexus-repo 키에 보존하고 PAT는 메모리만. 누락 PAT 안내를 구체화. 업로드 → GitHub 관리자 설정 열기 → 선택한 업로드로 돌아가기 경로로 파일/미리보기 상태 유지.
+- 세 JSON 종류에 both 저장 위치 추가. 최종 applyJsonUpload16/applyRulerUpload16 → saveUpload16 공통 파이프라인. 로컬 전체 사전 검사/원자적 저장을 먼저 완료한 뒤 최신 GitHub GET → 선택 원본만 병합 → SHA 포함 PUT. GitHub 실패 시 로컬 저장 유지·부분 결과 표시, PUT 응답 불명확 시 저장 여부 확인 필요 안내. 로컬 실패 시 GitHub 전송 없음. 재시도는 같은 원본/이름을 중복 등록하지 않으며 기존 마인드맵 보완 원본의 동일성도 보존 기록으로 확인.
+- 기존 로컬 데이터/기본 JSON/스냅샷 키 유지. 공개본 갱신 후 해당 로컬 델타를 원본 shelf에서 재계산. GitHub용/동시 저장 생성 프롬프트는 온라인 색인만 포함. 이전 v0.7/v0.9/v0.10 핸들러는 호환 소스로 남아 있으므로 최종 v16 할당과 tests/uploads.mjs를 기준으로 볼 것.
+- tests/uploads.mjs: 설정 적용 전 현재 값/PAT 재입력·비저장, URL 정규화, 세 종류×로컬/온라인/동시 저장, 원격 SHA/선택 파일 격리, 로컬 실패/GET 인증 오류/PUT 응답 유실·부분 성공 재시도/취소/중복 실행 및 최종 UI 핸들러 검사. 실제 PAT로 개인 파일을 공개 업로드하는 검증은 수행하지 않음. 브라우저 설정 이동·선택 유지 및 배포 결과는 확인 후 기록. PWA 캐시 history-nexus-v08-17.
+
+## 이전 연결 — 공통 지도자 연표와 개념명 연결
 - 사용자 요청: 지도자 연표를 두 모드에 공통 적용하고 CONCEPT MAP 개념명이 지도자명인 경우에도 연결. 기존 RULERS/온라인 data/rulers.json/활성 shelf.rulers는 이미 공유했으나 showMind에 연표 링크가 없었음.
 - 공통 상단 지도자 연표 버튼 및 설정 미리보기가 동일 openRulerTimeline15 경로 사용. 두 화면의 파일/활성 상태 공유, 현재 역사·개념 JSON 표시 범위와 독립적으로 온라인+활성 로컬 연표 적용. 기존 사건 XLSX 연표 생성과 구별.
 - conceptRulers15: 개념 title/aliases와 지도자 name/aliases를 NFKC/공백·기존 표준화 기준으로 전체 일치. 본문 부분 일치는 사용하지 않음. 명시한 ruler_ids가 있으면 해당 ID만 우선하며 누락 ID는 안내. 동명이인/복위는 국가·왕조·기간과 별도 ID를 유지해 후보 버튼으로 제공. 선택 시 기존 openRuler 팝업·해당 재위 강조·상세 복귀 유지.
@@ -97,7 +104,7 @@
 - data/database.json: schema_version 1, events/relations/sources (47/44/1). 지역 열거형 regionNames, fullRegionOrder. 사건 날짜는 date, start_year, end_year; 일부 기존 start_year 소수점은 배치용 값. 중요도 정수 1~5.
 - data/mindmap.json: schema_version 1, kind mindmap, concepts/relations. history_id/concept_id 선택. 관계 from/to/type/description.
 - data/rulers.json: 재위 구간별 id, name, group, dynasty, start, end, aliases/epithet/person_id/dynasty_parent 선택. 20개 샘플; 연표의 완전성이나 사실 검증을 보장하지 않음.
-- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-16. 앱 scope/id 유지.
+- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-17. 앱 scope/id 유지.
 - README.md: 실행과 배포, 이전 버전 변경사항. 이 문서가 최신 유지보수 기준.
 - tests/smoke.py: Chromium 직접 HTML 로딩과 모의 localStorage의 회귀 테스트. Python playwright 및 Chromium 필요. 실제 원격 접근은 테스트하지 않음.
 
