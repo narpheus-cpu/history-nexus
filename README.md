@@ -8,6 +8,7 @@
 - `tests/smoke.py`는 기존 Linux Chromium 경로(`/usr/bin/chromium`)와 Python Playwright를 사용하는 검사입니다. 이 환경이 준비된 경우 실행하세요. 모의 localStorage 검사이므로 실제 IndexedDB/PWA 영속성을 검증했다고 해석하면 안 됩니다.
 - 파일 URL에서 Pages로 이동하거나 브라우저를 바꾸면 저장 영역이 달라집니다. 기존 화면에서 `로컬 데이터 관리 → 전체 로컬 백업`으로 저장한 뒤 새 주소에서 `백업 복원`을 사용하세요. 기존 파일과 브라우저 저장소는 삭제하지 마세요. 자동 이동되지 않습니다.
 - 배포 상태와 실제 검증 범위는 `WORK_HANDOFF.md`의 최신 기록을 확인하세요.
+- 파비콘은 기존 주황색 `#e65a08` 바탕과 흰색 `역` 기하형 심볼입니다. SVG/ICO/32px PNG 및 홈 화면 아이콘을 제공하며, Windows에서 `powershell -NoProfile -File scripts/build-icons.ps1`로 PNG/ICO를 재생성합니다. 글꼴 설치에 의존하지 않습니다.
 
 ## 마인드맵 업로드 수정
 - 같은 이름에 서로 다른 ID가 있는 경우 전체 JSON을 거절하던 문제를 수정했습니다. 이름 일치만으로 동일성을 확정하지 않고, 경고를 표시하며 각 ID·설명·출처·연결을 별도로 보존합니다.
