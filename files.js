@@ -20,6 +20,13 @@ function mergeRulers10(base,patch){
 function fileSpec09(m){return m==='rulers'?{empty:EMPTY_R10,node:'rulers',merge:mergeRulers10}:m==='mind'?{empty:EMPTY_M,node:'concepts',merge:mergeMind}:{empty:EMPTY_H,node:'events',merge};}
 function fileName09(value){if(typeof value!=='string'||!value.trim()||value.trim().length>160||/[\x00-\x1f\x7f]/.test(value))throw Error('파일 이름은 공백이 아닌 1~160자로 입력해.');return value.trim();}
 function filePatch09(value){assertSafeData08(value);let patch=structuredClone(value);delete patch.file_catalog;return patch;}
+function conceptRulers15(concept,rulers){
+  let explicit=Array.isArray(concept.ruler_ids)?concept.ruler_ids.filter(id=>typeof id==='string'):[];
+  if(explicit.length){let ids=new Set(explicit);return rulers.filter(row=>ids.has(row.id));}
+  let names=new Set([concept.title,...(Array.isArray(concept.aliases)?concept.aliases:[])].filter(name=>typeof name==='string'&&name.trim()).map(norm));
+  return rulers.filter(row=>[row.name,...(Array.isArray(row.aliases)?row.aliases:[])].some(name=>typeof name==='string'&&name.trim()&&names.has(norm(name))));
+}
+function rulerGuideIndex15(online){return (online?rulerPublished10().rulers:RULERS).map(({id,name,aliases,group,dynasty,start,end,person_id})=>({id,name,aliases,group,dynasty,start,end,person_id}));}
 function publicFiles09(data,m){
   if(data.file_catalog===undefined)return [{id:'legacy',name:'온라인 기본 데이터',patch:filePatch09(data)}];
   let catalog=data.file_catalog;assertSafeData08(catalog);
@@ -105,6 +112,16 @@ function syncFileUI09(restore=false){
 }
 function refreshFileView09(){refreshActive();if(mode==='mind')mindFit();else fit();}
 refreshActive=function(){refreshRulers10();syncFileUI09();originalRefresh09();if($('settingsDialog').open){renderFiles09();renderRulerManagement10();}};
+function renderConceptRulers15(concept){
+  let body=$('mindBody');body.querySelector('.concept-rulers15')?.remove();let matches=conceptRulers15(concept,RULERS),explicit=Array.isArray(concept.ruler_ids)&&concept.ruler_ids.length;
+  if(!matches.length&&!explicit)return;
+  let section=html('section',undefined,'concept-rulers15');section.append(html('h3','지도자 연표'));
+  section.append(html('p',explicit?'JSON의 지도자 ID로 연결한 재위 구간이야.':'이름·별칭이 일치하는 재위 구간이야. 동명이인은 국가·왕조·기간을 확인해 선택해.','muted'));
+  for(let ruler of matches){let label=[ruler.name+(ruler.epithet?' ('+ruler.epithet+')':''),ruler.group,ruler.dynasty,ruler.start+'–'+ruler.end].filter(Boolean).join(' · '),button=html('button',label,'mind-action');button.dataset.rulerId=ruler.id;button.onclick=()=>openRuler(ruler);section.append(button);}
+  if(!matches.length)section.append(html('p','연결된 지도자 ID가 현재 사용 중인 공통 연표에 없어. 지도자 연표 데이터 관리를 확인해.','muted'));
+  let description=[...body.querySelectorAll('h3')].find(node=>node.textContent==='개념 설명');if(description?.nextElementSibling)description.nextElementSibling.after(section);else body.append(section);
+}
+const showMindWithoutRulers15=showMind;showMind=function(id){showMindWithoutRulers15(id);let concept=mindData.concepts.find(row=>row.id===id);if(concept)renderConceptRulers15(concept);};
 switchMode=function(m){originalSwitch09(m);syncFileUI09();if($('settingsDialog').open)renderFiles09();};
 function selectFile09(key,m=mode){
   if(key){let entry=fileEntries09(m).find(entry=>entry.key===key);if(!entry)throw Error('파일을 찾을 수 없어.');materializeFile09(fileContext09(entry,m),entry.patch,m);}
@@ -187,7 +204,7 @@ function setupFileUI09(){
   let header=document.querySelector('header'),dataLabel=html('div',undefined,'header-data10'),picker=html('select');picker.id='jsonViewSelect';picker.setAttribute('aria-label','JSON 데이터 선택');dataLabel.style.justifyContent='center';dataLabel.append(picker);
   let searchSlot=html('div',undefined,'header-search10'),mindForm=html('form',undefined,'search hidden');mindForm.id='mindSearchForm10';
   searchSlot.append($('searchForm'),mindForm);$('mindSearch').setAttribute('aria-label','개념 검색');$('mindSearch').placeholder='개념 검색';$('mindSearch').onkeydown=null;$('mindFind').type='button';$('mindFind').textContent='검색';mindForm.append($('mindSearch'),$('mindFind'));mindForm.onsubmit=event=>{event.preventDefault();$('mindFind').click();};
-  let tools=html('div',undefined,'header-tools10'),timelineButton=$('timelineBtn'),settingsButton=$('settingsBtn');tools.append(timelineButton,settingsButton);settingsButton.setAttribute('aria-label','설정');timelineButton.title='HISTORY NEXUS 사건 연표 생성';
+  let tools=html('div',undefined,'header-tools10'),timelineButton=$('timelineBtn'),settingsButton=$('settingsBtn'),rulerButton=html('button','지도자 연표');rulerButton.id='rulerTimeline15';rulerButton.type='button';rulerButton.title='HISTORY NEXUS·MIND MAP 공통 지도자 재위 연표';rulerButton.onclick=openRulerTimeline15;tools.append(timelineButton,rulerButton,settingsButton);settingsButton.setAttribute('aria-label','설정');timelineButton.title='HISTORY NEXUS 사건 연표 생성';
   header.append(dataLabel,searchSlot,tools);for(let m of ['history','mind'])scopeElement09(m).classList.add('legacy-scope10');
   picker.onchange=()=>{try{applyScope10(picker.value);}catch(error){toast(error.message);syncFileUI09();}};
   let dialog=$('settingsDialog'),inner=dialog.querySelector('.modal-inner'),close=inner.querySelector('[data-close]'),heading=inner.querySelector('h2'),old=[...inner.childNodes].filter(node=>node!==close&&node!==heading);
@@ -223,6 +240,7 @@ $('localApply').onclick=async()=>{try{if(!shelfReady08)throw Error('로컬 저�
 $('githubApply').onclick=async()=>{if(busy||$('uploadTarget').value!=='online'||!staged)return;let m=mode,patch=filePatch09(staged),name=$('jsonFile').files[0]?.name||'업로드 데이터.json';if(!confirm(name+' 파일을 GitHub 온라인 데이터에 저장할까? 공개 저장소에서는 다른 사람도 볼 수 있어.'))return;busy=true;$('githubApply').disabled=true;try{let c=cfg(),j=await remote06(c,m,'GET'),remote=validatedRemote(j,m),result=publishFile09(remote,patch,name,m,crypto.randomUUID());if(stable(result.out)!==stable(remote)){result.out.revision=new Date().toISOString();await remote06(c,m,'PUT',{message:'Nexus: publish selected file and its name',content:encode(JSON.stringify(result.out,null,2)),sha:j.sha,branch:c.branch});}if(m==='mind')publishedM=result.out;else publishedH=result.out;selectFile09('online:'+result.id,m);$('importSummary').textContent='GitHub 파일 저장 완료 · '+name+'\n로컬 파일은 전송하지 않았어. 다른 기기에는 Pages 배포 후 반영돼.';}catch(error){$('importSummary').textContent='GitHub 저장 실패: '+error.message+'\n원격 상태를 다시 확인해.';}finally{busy=false;$('githubApply').disabled=false;}};
 
 // Ruler timeline collections use the existing atomic local snapshot and a separate public JSON.
+function openRulerTimeline15(){refreshRulers10();$('rulerTitle').textContent='공통 지도자 재위 연표';renderRulers($('rulerGroup').value);if(!$('rulerDialog').open)$('rulerDialog').showModal();}
 function rulerPublished10(){return publishedRulers10||RULER_SAMPLE10;}
 function rulerEntries10(){return [...publicFiles09(rulerPublished10(),'rulers').map(entry=>({...entry,location:'online',key:'online:'+entry.id})),...(shelf.rulers||[]).map(entry=>({...entry,location:'local',key:'local:'+entry.id}))];}
 function refreshRulers10(){
@@ -287,10 +305,10 @@ source와 evidence에 실제 첨부 자료 이름과 위치를 보존해. 역사
 ${JSON.stringify(RULERS.map(({id,name,group,dynasty,start,end,person_id})=>({id,name,group,dynasty,start,end,person_id})),null,2)}`;}
 function setupRulerUI10(){
   let tabs=$('jsonSettingsTab10').parentElement,tab=html('button','지도자 연표 데이터 관리','settings-tab10'),panel=html('section');tab.id='rulersSettingsTab10';tab.type='button';tab.setAttribute('role','tab');tab.setAttribute('aria-controls','rulersSettingsPanel10');tab.onclick=()=>showSettingsTab10('rulers');tabs.insertBefore(tab,$('githubSettingsTab10'));panel.id='rulersSettingsPanel10';panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);$('settingsDialog').querySelector('.modal-inner').append(panel);
-  let note=html('p','사용 중인 로컬 연표는 온라인 연표와 함께 관련 지도자와 재위 팝업에 반영돼. 같은 재위 ID의 핵심 정보가 충돌하면 적용하지 않아.','file-picker-note'),actions=html('div',undefined,'json-actions10');
+  let note=html('p','이 연표는 HISTORY NEXUS와 MIND MAP이 공통으로 사용해. 온라인 연표와 사용 중인 로컬 연표가 함께 반영되며, 개념 이름·별칭이 지도자와 일치하면 재위 연표로 연결돼. 같은 재위 ID의 핵심 정보가 충돌하면 적용하지 않아.','file-picker-note'),actions=html('div',undefined,'json-actions10');
   let upload=html('button','업로드','primary'),downloadButton=html('button','다운로드'),del=html('button','삭제'),sample=html('button','샘플 다운로드'),prompt=html('button','생성용 프롬프트');upload.id='rulerUpload10';downloadButton.id='rulerDownload10';del.id='rulerDelete10';sample.id='rulerSample10';prompt.id='rulerPrompt10';actions.append(upload,downloadButton,del,sample,prompt);
   let targetLabel=html('label','저장 위치','field'),target=html('select'),useLabel=html('label','로컬 업로드 후 사용 '),use=html('input'),file=html('input');target.id='rulerUploadTarget10';target.append(new Option('내 PC·기기에서만 (로컬)','local'),new Option('GitHub 온라인 기본 데이터','online'));targetLabel.append(target);use.type='checkbox';use.checked=true;use.id='rulerUseOnImport10';useLabel.append(use);file.type='file';file.accept='.json,application/json';file.hidden=true;file.id='rulerUploadFile10';
-  let apply=html('button','선택 JSON 적용','primary'),uploadStatus=html('p','업로드할 지도자 연표 JSON을 선택해.','notice'),list=html('div'),status=html('p',undefined,'notice'),preview=html('button','현재 연표 보기');apply.id='rulerApply10';apply.disabled=true;uploadStatus.id='rulerUploadStatus10';uploadStatus.setAttribute('role','status');list.id='rulerDataList10';status.id='rulerDataStatus10';status.setAttribute('role','status');preview.id='rulerPreview10';preview.onclick=()=>{refreshRulers10();$('rulerTitle').textContent='지도자 재위 연표';renderRulers($('rulerGroup').value);$('rulerDialog').showModal();};panel.append(note,actions,targetLabel,useLabel,file,uploadStatus,apply,list,status,preview);
+  let apply=html('button','선택 JSON 적용','primary'),uploadStatus=html('p','업로드할 지도자 연표 JSON을 선택해.','notice'),list=html('div'),status=html('p',undefined,'notice'),preview=html('button','현재 연표 보기');apply.id='rulerApply10';apply.disabled=true;uploadStatus.id='rulerUploadStatus10';uploadStatus.setAttribute('role','status');list.id='rulerDataList10';status.id='rulerDataStatus10';status.setAttribute('role','status');preview.id='rulerPreview10';preview.onclick=openRulerTimeline15;panel.append(note,actions,targetLabel,useLabel,file,uploadStatus,apply,list,status,preview);
   upload.onclick=()=>{file.value='';file.click();};file.onchange=async()=>{let generation=++rulerGeneration10,selected=file.files[0];rulerStage10=null;apply.disabled=true;if(!selected)return;try{let data=JSON.parse(await selected.text());if(generation!==rulerGeneration10||file.files[0]!==selected)return;let result=mergeRulers10(EMPTY_R10,data);if(result.errors.length)throw Error(result.errors.join('\n'));rulerStage10=filePatch09(data);rulerStageName10=fileName09(selected.name);uploadStatus.textContent=selected.name+' · '+data.rulers.length+'개 재위 구간 · 구조 검증 통과 (역사적 사실 검증은 아님)';apply.disabled=false;}catch(error){if(generation===rulerGeneration10)uploadStatus.textContent='읽기/검증 실패: '+error.message;}};apply.onclick=applyRulerStage10;
   target.onchange=()=>{useLabel.classList.toggle('hidden',target.value!=='local');};
   downloadButton.onclick=()=>{let entry=rulerEntries10().find(item=>item.key===managedRuler10);if(entry)download(/\.json$/i.test(entry.name)?entry.name:entry.name+'.json',entry.patch);};del.onclick=deleteRulerFile10;sample.onclick=()=>download('지도자_연표_샘플.json',RULER_SAMPLE10);

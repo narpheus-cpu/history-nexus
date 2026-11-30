@@ -204,3 +204,42 @@ assert.equal(rulerRequests[1].body.sha,'ruler-sha');
 assert(!Buffer.from(rulerRequests[1].body.content,'base64').toString().includes('private_b'));
 assert.equal(sandbox.busy,false);
 console.log('PASS: actual ruler local/online apply handlers preserve local collections, isolate public payloads and retain SHA protection.');
+
+// Exact concept names/aliases must share the active ruler set without conflating namesakes or reigns.
+const conceptRulers=[
+  {id:'king-a1',name:'같은 왕',aliases:['King A'],group:'국가 A',dynasty:'왕조 A',start:10,end:20},
+  {id:'king-a2',name:'같은 왕',person_id:'king-a',group:'국가 A',dynasty:'왕조 A',start:25,end:30},
+  {id:'king-b',name:'같은 왕',group:'국가 B',dynasty:'왕조 B',start:50,end:60},
+  {id:'prefix',name:'같은 왕자',group:'국가 A',dynasty:'왕조 A',start:31,end:40}
+];
+sandbox.conceptRulers=conceptRulers;
+assert.deepEqual(copy(run("conceptRulers15({title:'같은 왕'},conceptRulers).map(r=>r.id)")),['king-a1','king-a2','king-b']);
+assert.deepEqual(copy(run("conceptRulers15({title:'ＫＩＮＧ　Ａ'},conceptRulers).map(r=>r.id)")),['king-a1']);
+assert.deepEqual(copy(run("conceptRulers15({title:'다른 이름',aliases:['King A']},conceptRulers).map(r=>r.id)")),['king-a1']);
+assert.equal(run("conceptRulers15({title:'왕',description:'King A'},conceptRulers).length"),0,'No description or substring guessing');
+assert.equal(run("conceptRulers15({title:'',aliases:['']},conceptRulers).length"),0);
+assert.deepEqual(copy(run("conceptRulers15({title:'같은 왕',ruler_ids:['king-b']},conceptRulers).map(r=>r.id)")),['king-b']);
+assert.equal(run("conceptRulers15({title:'같은 왕',ruler_ids:['missing']},conceptRulers).length"),0,'Unknown explicit identity must not silently fall back to a namesake');
+const publicRulers=conceptRulers.slice(0,1),privateRuler={...conceptRulers[2],id:'private-ruler',name:'비공개 지도자'};
+Object.assign(sandbox,{RULERS:[...publicRulers,privateRuler],rulerPublished10:()=>({rulers:publicRulers})});
+assert(!JSON.stringify(run('rulerGuideIndex15(true)')).includes('private-ruler'));
+assert(JSON.stringify(run('rulerGuideIndex15(false)')).includes('private-ruler'));
+const newMind={schema_version:1,kind:'mindmap',concepts:[{id:'person',title:'인물',description:'인물',ruler_ids:['king-a1']}],relations:[]};sandbox.newMind=newMind;
+assert.equal(run('mergeMind(EMPTY_M,newMind)').errors.length,0);
+for(let ids of ['king-a1',['king-a1','king-a1'],['bad id']]){sandbox.invalidRulerIds=ids;assert(run('mergeMind(EMPTY_M,{...newMind,concepts:[{...newMind.concepts[0],ruler_ids:invalidRulerIds}]} )').errors.some(e=>e.includes('ruler_ids')));}
+// Execute the real detail renderer and button handlers without mutating browser data.
+const detailRoot={children:[],querySelector(){return this.children.find(n=>n.className==='concept-rulers15')||null;},querySelectorAll(){return [];},append(...items){this.children.push(...items);}};
+const fakeNode=(tag,text,className)=>({tag,textContent:text||'',className,dataset:{},children:[],append(...items){this.children.push(...items);},remove(){detailBody15.children=detailBody15.children.filter(n=>n!==this);}});
+let openedRuler=null;Object.assign(sandbox,{html:fakeNode,openRuler:row=>{openedRuler=row;},RULERS:conceptRulers});Object.assign(element('mindBody'),detailRoot);const detailBody15=element('mindBody');detailBody15.querySelector=()=>detailBody15.children.find(n=>n.className==='concept-rulers15')||null;detailBody15.append=(...items)=>detailBody15.children.push(...items);
+run(fileSource.slice(fileSource.indexOf('function renderConceptRulers15('),fileSource.indexOf('const showMindWithoutRulers15=')));
+run("renderConceptRulers15({title:'같은 왕'})");let section=detailBody15.children[0],links=section.children.filter(n=>n.tag==='button');assert.equal(links.length,3);assert(links[2].textContent.includes('국가 B'));assert(links[0].textContent.includes('10–20'));links[2].onclick();assert.equal(openedRuler.id,'king-b');
+run("renderConceptRulers15({title:'같은 왕'})");assert.equal(detailBody15.children.length,1,'Repeated rendering must not duplicate ruler sections');
+detailBody15.children=[];run("renderConceptRulers15({title:'같은 왕',ruler_ids:['missing']})");assert(detailBody15.children[0].children.some(n=>n.textContent.includes('공통 연표에 없어')));
+let refreshes=0,renderedGroups=[],modal=element('rulerDialog');modal.open=false;modal.showModal=()=>{modal.open=true;};Object.assign(sandbox,{refreshRulers10:()=>refreshes++,renderRulers:group=>renderedGroups.push(group)});element('rulerGroup').value='국가 A';
+run(fileSource.split(/\r?\n/).find(line=>line.startsWith('function openRulerTimeline15(')));for(let m of ['history','mind']){sandbox.mode=m;modal.open=false;run('openRulerTimeline15()');assert(modal.open);}
+assert.deepEqual(renderedGroups,['국가 A','국가 A']);assert.equal(refreshes,2);
+const guideContext=vm.createContext({JSON,parts:m=>({pub:m==='mind'?mind:history}),dataFor:(_,m)=>m==='mind'?mind:history,publishedH:history,publishedM:mind,regionNames:{},template:history,RULERS:[...publicRulers,privateRuler],rulerPublished10:()=>({rulers:publicRulers})});
+vm.runInContext(fileSource.split(/\r?\n/).find(line=>line.startsWith('function rulerGuideIndex15(')),guideContext);
+vm.runInContext(html.slice(html.indexOf('function extractionGuide('),html.indexOf("$('promptJsonBtn').onclick=")),guideContext);
+for(let m of ['history','mind'])for(let online of [true,false]){guideContext.guideMode=m;guideContext.guideOnline=online;let text=vm.runInContext('extractionGuide(guideMode,guideOnline)',guideContext),index=JSON.parse(text.split('[기존 데이터 색인 — 동일 ID 재사용]\n')[1]);assert.equal(index.rulers.some(r=>r.id==='private-ruler'),!online);assert(index.rulers.some(r=>r.id==='king-a1'));if(m==='mind')assert(text.includes('ruler_ids'));}
+console.log('PASS: shared timeline in both modes, exact concept/alias matching, namesakes/restorations, explicit IDs, real detail links and public-only prompt indexes.');

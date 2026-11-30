@@ -10,6 +10,7 @@ function mindFieldsErrors11(data){
   for(let c of data.concepts||[]){
     for(let key of ['importance','centrality'])if(c[key]!==undefined&&(!Number.isInteger(c[key])||c[key]<1||c[key]>5))errors.push(c.id+' '+key+'는 1~5 정수');
     if(c.is_core!==undefined&&typeof c.is_core!=='boolean')errors.push(c.id+' is_core는 boolean');
+    if(c.ruler_ids!==undefined&&(!Array.isArray(c.ruler_ids)||c.ruler_ids.some(id=>!validID(id))||new Set(c.ruler_ids).size!==c.ruler_ids.length))errors.push(c.id+' ruler_ids 오류');
     if(c.cluster!==undefined&&(typeof c.cluster!=='string'||!c.cluster.trim()||c.cluster.length>100))errors.push(c.id+' cluster 오류');
     if(c.parent_ids!==undefined&&(!Array.isArray(c.parent_ids)||c.parent_ids.some(id=>!validID(id)||id===c.id)||new Set(c.parent_ids).size!==c.parent_ids.length))errors.push(c.id+' parent_ids 오류');
     if(c.layout_profiles!==undefined&&(!Array.isArray(c.layout_profiles)||c.layout_profiles.some(p=>!p||typeof p!=='object'||Array.isArray(p))))errors.push(c.id+' layout_profiles 오류');
