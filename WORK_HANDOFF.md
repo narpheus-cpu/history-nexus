@@ -5,7 +5,7 @@
 - 사용자 보고: 샘플 다운로드·생성 프롬프트가 업로드 대화상자 안에만 있어 설정에서 바로 찾기 어려움. 두 모드의 설정 → JSON 데이터 관리에 JSON 샘플다운로드 / JSON 생성프롬프트 버튼을 별도 행으로 추가. 기존 업로드/다운로드/이름변경/삭제 순서 및 업로드 대화상자 내부 기능은 유지.
 - 기존 templateBtn/promptJsonBtn의 최종 핸들러를 재사용해 현재 모드의 샘플과 지침을 제공. MIND MAP의 importance/centrality/parent_ids/cluster/is_core/strength 및 평가 원칙·예제·색인이 그대로 반영됨. 프롬프트의 온라인/로컬 색인 범위 안내와 복사/TXT 저장 유지.
 - 상단 펼침 목록 위 표시할 JSON 데이터 문구를 제거. 접근성 이름은 JSON 데이터 선택으로 제공하며 파일 선택·이름 반영 동작 유지. 사용자 데이터/기본 JSON/저장 키 변경 없음. PWA 캐시 history-nexus-v08-14.
-- 기존 네 개 Node 검사 및 HTTPS 버튼/다운로드/프롬프트·두 모드·모바일 확인 결과는 확인 후 갱신.
+- 검증: 네 개 Node 검사 통과. 기능 커밋 8088191. HTTPS 설정에서 두 버튼 직접 실행, 역사/마인드맵에 맞는 샘플 실제 다운로드 및 파일 내용 일치 확인. 직접 연 프롬프트에서 역사 규격/마인드맵의 새 필드·평가 구분 확인. 헤더 문구 제거 및 접근성 이름 확인. 390×844에서 두 버튼 각각 약 156px로 한 줄 표시, 내용 잘림/가로 넘침 없음. 임시 화면 크기 복원, 현재 브라우저 error 로그 없음. 기존 로컬 마인드맵 144개·215개 및 백업 영역 유지. 실제 휴대폰/원격 쓰기 검사는 이번 UI 변경 범위에서 추가 실시하지 않음.
 
 ## 이전 개선 — 관계를 설명하는 MIND MAP 공간 배치
 - 핵심 원칙: 개념 간 거리가 관계를 설명하도록 배치. 중요도(크기)·저자 논지 중심성(중심 후보)·프로그램 계산 네트워크 점수(연결/PageRank/매개성)를 구분. 역사 탭 지리/시간 레이아웃은 변경하지 않음.
@@ -88,7 +88,7 @@
 - data/database.json: schema_version 1, events/relations/sources (47/44/1). 지역 열거형 regionNames, fullRegionOrder. 사건 날짜는 date, start_year, end_year; 일부 기존 start_year 소수점은 배치용 값. 중요도 정수 1~5.
 - data/mindmap.json: schema_version 1, kind mindmap, concepts/relations. history_id/concept_id 선택. 관계 from/to/type/description.
 - data/rulers.json: 재위 구간별 id, name, group, dynasty, start, end, aliases/epithet/person_id/dynasty_parent 선택. 20개 샘플; 연표의 완전성이나 사실 검증을 보장하지 않음.
-- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-13. 앱 scope/id 유지.
+- manifest.json, sw.js, icon-192.png, icon-512.png: PWA. 캐시 버전 history-nexus-v08-14. 앱 scope/id 유지.
 - README.md: 실행과 배포, 이전 버전 변경사항. 이 문서가 최신 유지보수 기준.
 - tests/smoke.py: Chromium 직접 HTML 로딩과 모의 localStorage의 회귀 테스트. Python playwright 및 Chromium 필요. 실제 원격 접근은 테스트하지 않음.
 
