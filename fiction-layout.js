@@ -37,8 +37,8 @@ const FictionLayout43=(()=>{
         for(let j=0;j<48;j++){
           let theta=angle+(j===0?0:(j%2?1:-1)*Math.ceil(j/2)*TAU/48),p={x:Math.cos(theta)*r,y:Math.sin(theta)*r*.86};
           if(occupied.near(box(p)).some(b=>overlap(box(p),b,32)))continue;
-          let score=(r-radius)**2*.7+((theta-angle)*70)**2;
-          for(let [id,w] of adj.get(n.id)){let q=positions.get(id);if(q&&id!==root)score+=Math.hypot(p.x-q.x,p.y-q.y)*Math.min(5,w)*70;}
+          let score=(r-radius)**2*.7+((theta-angle)*(parent===root?180:90))**2;
+          for(let [id,w] of adj.get(n.id)){let q=positions.get(id);if(q&&id!==root)score+=Math.hypot(p.x-q.x,p.y-q.y)*Math.min(5,w)*(parent===root?25:70);}
           score-=scores.get(n.id)/maxScore*20;
           if(score<bestScore){best=p;bestScore=score;angles.set(n.id,theta);}
         }
