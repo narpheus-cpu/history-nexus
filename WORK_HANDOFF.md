@@ -1,7 +1,13 @@
 # History Nexus / Mind Map — WORK 개발 인수인계
 기준: v0.8. 기존 v0.7을 직접 수정한 보수적 업데이트. 최초 작성 당시에는 저장소 미배포였으며, 이후 상태는 아래 최신 기록을 따름.
 
-## 최신 수정 — MIND MAP 독립형 생성 지침 개정
+## 최신 수정 — MIND MAP 출처·챕터 필터
+- 사용자 요청: HISTORY NEXUS의 모든 출처와 같은 선택 기능을 MIND MAP에 추가. mind-layout.js에서 source 문자열 및 interpretations/evidence_records.source, 기존 sources ID를 수집해 출처 목록 생성. 출처가 있는 관계의 양 끝 개념도 포함하고 선택한 출처의 관계만 표시. 분야·설명에서 출처를 추정하거나 원본 필드를 수정하지 않음. 장 번호 자연 정렬, 출처 미등록 묶음, 목록 전체 레이블 tooltip 지원.
+- 선택 JSON 전체를 기준으로 매번 목록을 갱신하고 필터 결과만 배치/분야/검색/상세에 사용. 다른 파일 또는 사라진 출처는 모든 출처로 복귀. 출처 변경 시 관계 해설 초기화·화면 맞춤. 외부 링크로 필터 밖 개념을 열면 모든 출처로 복귀해 목적 개념을 표시. 부모 참조는 표시용 복사본에서만 끝점을 제한하며 원본 계층/관계/개념/저장 키/공개 데이터/프롬프트는 보존. 도구 모음 줄바꿈에 맞춰 설명 위치 자동 조정.
+- tests/mind-sources.mjs: 개념·관계 출처/추가 근거/레거시 ID/출처명 all 충돌/숫자 정렬/미등록/빈 파일/다른 파일 초기화/원본 불변/실제 변경 핸들러/외부 개념 이동 검사. 기존 mind-layout 빈 화면 테스트에 새 필터 접점 추가. 캐시 history-nexus-v08-33. 검사·배포·브라우저 확인 결과는 후속 기록 참조. 로컬 서버 연결은 소켓 제한, file URL은 브라우저 정책상 차단되어 로컬 화면 미검증. 최신 원격 tree를 기준으로 변경 파일만 배포하고 data/*.json blob을 보존할 것.
+- 로컬 기존47사건 회귀 fixture 기준 전체14종 Node 검사 통과(ai-help/check/date-labels/files/history-import/history-names/import/independent-imports/management/mind-layout/mind-sources/single-file/uploads/validation). 변경 소스 공백 검사 통과. 실제 공개 JSON에 대한 전수검사나 브라우저/PWA/모바일 검증은 별도이며, 공개 원본은 배포 대상에서 제외.
+
+## 이전 수정 — MIND MAP 독립형 생성 지침 개정
 - 사용자 요청: 검토한 문제를 반영한 새 생성 지침 작성. prompts/mind.txt를10개 절의 지침으로 개정하고 앱 extractionGuide에 재내장. 외부 역사 sources 참조 문구를 제거해 source/evidence 문자열 및 text/source/evidence 객체 배열로 통일. 자료·근거의 실제 위치/소속과 해석 구별, 중요도/centrality 각각1~5전체 기준, strength와 근거 확실성·경로 길이 구분, author_assessed의 생성자 평가 의미·잠정값notes, cluster100자/미분류 처리, parent_ids와 포함 방향 일치, 위치 계산의 근사성 및 부모도 연결로 쓰이는 점을 명시.
 - 같은 from/to/type 중복·대조의 역방향 중복·관계 자기 연결 금지, 근거 있는 인과/영향 피드백 허용(부모 순환과 구별), 사례·방법론의 방향과 포함/구성 차이, 장 간 개념 연결의 실제 근거 요구를 보완. 각 회차 전체 누적본·식별자/근거 보존·최소 교정·대응표·진행 위치·전권 전 잠정 평가, 구조/의미/실구동 구분 및JSON+TXT산출물을 요구. 예제/실제 데이터 미포함.
 - 완전 독립형 수정본의 파일 간 값 차이와 파일 내부 오류를 구별하고, 업로드 회피용 교정 되돌리기/ID 일괄 변경 금지. 앱의 실행·저장·데이터 스키마·사용자 JSON·개인 AI도움 템플릿은 변경하지 않음. 캐시 history-nexus-v08-32. 다운로드용 MIND_MAP_생성지침_개정본.txt도 동일 내용으로 제공. 검사/배포 결과는 후속 기록 참조.
