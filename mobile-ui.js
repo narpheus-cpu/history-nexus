@@ -92,7 +92,9 @@ function syncMobile38(){
 }
 document.addEventListener('change',syncMobile38);
 const syncFilesBefore38=syncFileUI09;syncFileUI09=function(...args){let result=syncFilesBefore38(...args);syncMobile38();return result;};
-const switchBefore38=switchMode;switchMode=function(...args){closeMobile38();let result=switchBefore38(...args);resizeViewport38={...size(),mw:ms.clientWidth,mh:ms.clientHeight,narrow:mobile()};syncMobile38();return result;};
+function rememberSizeMobile38(){resizeViewport38={...size(),mw:ms.clientWidth,mh:ms.clientHeight,narrow:mobile()};}
+const switchBefore38=switchMode;switchMode=function(...args){closeMobile38();let result=switchBefore38(...args);rememberSizeMobile38();syncMobile38();return result;};
+const finishLoadingBefore38=finishLoading35;finishLoading35=function(...args){let result=finishLoadingBefore38(...args);rememberSizeMobile38();return result;};
 function peekMobile38(m){
   if(!mobileQuery38.matches)return;
   if(m==='mind'){$('mindPanel').dataset.state='closed';$('mindSheet').textContent='펼치기 ↑';}else sheet('closed');
