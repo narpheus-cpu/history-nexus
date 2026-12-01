@@ -6,7 +6,13 @@ const require=createRequire(import.meta.url),F=require('../fiction-core.js'),roo
 const library=JSON.parse(await read('data/fiction.json')),sample=library.files[0].patch,clone=()=>structuredClone(sample),check=d=>F.validate(d).errors;
 assert.deepEqual(check(sample),[]);assert.deepEqual(JSON.parse(await read('fiction.schema.json')),F.schema);
 const html=await read('index.html'),core=await read('fiction-core.js'),ui=await read('fiction-ui.js'),prompt=await read('prompts/fiction.txt');
-assert(html.includes(core));assert(html.includes(ui));assert(html.includes(JSON.stringify(prompt.replace('{{FICTION_SCHEMA}}',JSON.stringify(F.schema,null,2)))));
+assert(html.includes(core));assert(html.includes(ui));
+const generated=await read('prompts/fiction-generation.txt');
+assert(generated.length<=8000);assert(Array.from(generated).length<=8000);assert(generated.replace(/\n/g,'\r\n').length<=8000,'Windows clipboard line endings must also fit');
+assert(!generated.includes('{{FICTION_SCHEMA}}'));assert(html.includes(JSON.stringify(generated)),'The UI must embed the bounded complete prompt');
+const compact=JSON.parse(generated.slice(generated.indexOf('{"$schema"'))),version=compact.$defs.version;delete compact.$defs;
+const expand=value=>Array.isArray(value)?value.map(expand):value&&typeof value==='object'?value.$ref==='#/$defs/version'?structuredClone(version):Object.fromEntries(Object.entries(value).map(([k,v])=>[k,expand(v)])):value;
+assert.deepEqual(expand(compact),F.schema,'Compact prompt schema must retain every rule of the actual app contract');
 for(let required of ['대사 발화자 오인 방지','estimated','unknown','reported_by','narrator_id','순문학','소설 속 시간순','소수·음수','누적','외부','제3장']){if(required==='제3장')continue;assert(prompt.includes(required),required);}
 const old=JSON.stringify(sample);let early=F.safeView(sample,2);assert(!early.visible.has('records'));assert(!early.entities.some(e=>e.version.label.includes('충돌')));assert(early.relations.every(e=>early.visible.has(e.from)&&early.visible.has(e.to)));assert(!JSON.stringify(early.entities).includes('알리바이'));
 let late=F.safeView(sample,5);assert(late.visible.has('records'));assert.equal(late.entities.find(e=>e.id==='testimony').version.status,'disputed');assert.equal(F.safeView(sample,2).entities.find(e=>e.id==='testimony').version.status,'claimed','Later changes never overwrite the earlier chapter');assert(F.changes(sample,5).has('records'));assert(F.changes(sample,5).has('testimony'));
