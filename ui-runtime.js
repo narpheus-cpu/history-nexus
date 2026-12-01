@@ -46,6 +46,28 @@ $('loadingClose35').onclick=()=>$('loadingPanel35').classList.add('hidden');
 const initBefore35=init07;
 init07=async function(){beginLoading35('HISTORY NEXUS · MIND MAP 데이터 읽는 중');await paintLoading35();return initBefore35();};
 
+let historyLinks36=null;
+function historyLinkSignature36(){let p=parts('history');return [p.pub,p.loc,shelf,fileView09.history];}
+function rememberHistoryLinks36(data){
+  let byID=new Map(),byConcept=new Map(),byName=new Map(),order=new Map();
+  for(let [index,row] of data.events.entries()){
+    byID.set(row.id,row);order.set(row.id,index);
+    if(row.concept_id){let list=byConcept.get(row.concept_id)||[];list.push(row);byConcept.set(row.concept_id,list);}
+    for(let name of new Set([row.title,...(row.aliases||[])].map(norm))){let list=byName.get(name)||[];list.push(row);byName.set(name,list);}
+  }
+  historyLinks36={signature:historyLinkSignature36(),byID,byConcept,byName,order};return historyLinks36;
+}
+function historyLinkIndex36(){
+  let signature=historyLinkSignature36();if(historyLinks36&&signature.every((value,index)=>value===historyLinks36.signature[index]))return historyLinks36;
+  let data=dataFor('all','history');if(!historyLinks36||!signature.every((value,index)=>value===historyLinks36.signature[index]))rememberHistoryLinks36(data);return historyLinks36;
+}
+function linkHistory(concept){
+  let index=historyLinkIndex36();if(concept.history_id){let row=index.byID.get(concept.history_id);return row?[row]:[];}
+  if(concept.concept_id&&index.byConcept.has(concept.concept_id))return index.byConcept.get(concept.concept_id);
+  let matches=new Map();for(let name of [concept.title,...(concept.aliases||[])].map(norm))for(let row of index.byName.get(name)||[])matches.set(row.id,row);
+  return [...matches.values()].sort((a,b)=>index.order.get(a.id)-index.order.get(b.id));
+}
+
 const VIEW_KEY36='nexus-view-state-v1';
 let rememberedView36={version:1,mode:'history',views:[]};
 try{let saved=readStore(VIEW_KEY36,null);if(saved?.version===1&&['history','mind'].includes(saved.mode)&&Array.isArray(saved.views))rememberedView36={version:1,mode:saved.mode,views:saved.views.slice(-40)};}catch{}

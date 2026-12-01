@@ -284,7 +284,7 @@ const originalDataFor09=dataFor,originalRefresh09=refreshActive,originalSwitch09
 function fileEntries09(m){return [...publicFiles09(parts(m).pub,m).map(entry=>({...entry,location:'online',key:'online:'+entry.id})),...shelf[m].map(entry=>({...entry,location:'local',key:'local:'+entry.id}))];}
 function selectedEntry09(m){return fileEntries09(m).find(entry=>entry.key===fileView09[m]);}
 function fileContext09(entry,m){if(entry.location==='online')return parts(m).pub;let p=parts(m),result=p.merge(p.pub,collect07(shelf,m,true));if(result.errors.length)throw Error(result.errors.join('\n'));return result.out;}
-dataFor=function(scope,m=mode){let entries=fileEntries09(m),entry=entries.find(row=>row.key===scope)||selectedEntry09(m)||entries[0];return singleRegisteredData23(entry,()=>fileContext09(entry,m),m);};
+dataFor=function(scope,m=mode){let entries=fileEntries09(m),entry=entries.find(row=>row.key===scope)||selectedEntry09(m)||entries[0],out=singleRegisteredData23(entry,()=>fileContext09(entry,m),m);if(m==='history'&&entry?.key===fileView09.history&&typeof rememberHistoryLinks36==='function')rememberHistoryLinks36(out);return out;};
 function scopeElement09(m){return $(m==='mind'?'mindScope':'dataScope');}
 function syncFileUI09(restore=false){
   for(let m of ['history','mind']){

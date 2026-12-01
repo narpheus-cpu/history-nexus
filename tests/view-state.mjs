@@ -41,4 +41,13 @@ env=setup();env.context.document.visibilityState='hidden';env.listeners.get('vis
 // UI hooks choose before rendering, finalize after fitting and preserve the view on normal mode return.
 assert(html.includes("prepareInitialFocus36(db,'history')"));assert(mind.includes("prepareInitialFocus36(mindData,'mind')"));assert(html.includes("if(!finishInitialFocus36('mind')&&!hasSeenView36('mind'))mindFit()"));assert(html.includes('restoreStartupMode36();syncFileUI09(true)'));
 assert.equal(JSON.stringify(data),before,'View saving/restoration must never change original JSON');
+// Repeated concept details must not revalidate/materialize the same large historical JSON.
+const links={events:[{id:'h1',title:'A',aliases:['공통 이름'],concept_id:'shared'},{id:'h2',title:'B',aliases:['공통 이름'],concept_id:'shared'},{id:'h3',title:'C',aliases:[]}]};
+let materializations=0,pub={},loc={},snapshot={};const linkContext={parts:()=>({pub,loc}),shelf:snapshot,fileView09:{history:'online:A'},norm:value=>String(value).trim().toLowerCase(),dataFor(){materializations++;return links;}};vm.createContext(linkContext);const linkRun=code=>vm.runInContext(code,linkContext);
+linkRun(runtime.slice(runtime.indexOf('let historyLinks36='),runtime.indexOf('const VIEW_KEY36=')));
+assert.deepEqual(plain(linkRun("linkHistory({history_id:'h2'})")).map(row=>row.id),['h2']);assert.equal(linkRun("linkHistory({history_id:'missing',title:'A'}).length"),0);
+assert.deepEqual(plain(linkRun("linkHistory({concept_id:'shared'})")).map(row=>row.id),['h1','h2']);assert.deepEqual(plain(linkRun("linkHistory({title:'공통 이름',aliases:['A']})")).map(row=>row.id),['h1','h2']);
+for(let i=0;i<100;i++)linkRun("linkHistory({title:'C'})");assert.equal(materializations,1);
+pub={};linkRun("linkHistory({title:'C'})");loc={};linkRun("linkHistory({title:'C'})");linkContext.shelf={};linkRun("linkHistory({title:'C'})");linkContext.fileView09.history='online:B';linkRun("linkHistory({title:'C'})");assert.equal(materializations,5,'Every input boundary invalidates the historical lookup');
 console.log('PASS: initial all-source representatives, exact 60% focus scales, last mode/card/custom camera/scroll restore, viewport adaptation, per-file isolation, invalid/missing fallback, close/background saves and no data/credential persistence.');
+console.log('PASS: indexed history links preserve explicit IDs/common IDs/exact aliases/namesakes/order and avoid 100 repeated full materializations; input changes invalidate cache.');
