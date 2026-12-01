@@ -9,6 +9,8 @@
 - tests/ui-runtime.mjs 추가: 보통 관계 열기/복귀에서 drawMind/showMind 0회, DOM identity/핸들러/스크롤/모바일/AI/카메라/포커스 복원, 연속 관계 및 모든 변경 경계의 무효화, 실제 초기·선택 핸들러 paint 선행/항목 수/오류 잠금 해제/비동기 구작업 방지. 기존 files 테스트의 init06 격리 환경에 로딩 접점 추가. 검사/배포/실제 브라우저 결과는 후속 기록 참조.
 - 로컬47사건 회귀 fixture 기준 전체16종 Node 검사 통과. iframe/브라우저 실제 paint 시간·개인 대용량 자료의 밀리초 성능·휴대폰은 이 검사만으로 확인되지 않음. 실제 초기화의 중복 렌더 생략은 로딩 상태가 활성인 경우로 제한해 기존 직접 초기화 회귀도 통과.
 
+- 기능f699feb5, Pages 작업46565363292 completed/success. 부모cebd6d15의 tree에서10개 코드/빌드/문서/검사 파일만 변경했고 data/database.json·mindmap.json·rulers.json blob SHA를 모두 동일하게 보존. HTTPS Chrome 새로고침에서 데이터 읽기·형식 확인 중 안내가 실제 표시되고 이후 완료됨을 확인. MIND 기본7개 개념에서 관계 해설→이전 상세보기 후 본문 textContent가 이전과 같고 SVG 카메라 transform 동일, AI도움 버튼 표시 복원됨을 확인. 공통 JSON 선택을 실행해 완료 후 로딩 UI가 숨겨지고 개념 상세가 정상 표시됨을 확인. 해당 탭 오류 로그0건. 로딩 게이지의 모든 중간 단계·개인 대용량 파일·실제 휴대폰·정량 성능 수치는 별도이며, 노드 테스트의 0회 재생성 검증을 브라우저 밀리초 측정으로 표현하지 않음. 데이터/PAT/로컬 파일 변경 없음.
+
 ## 이전 수정 — 양쪽 출처 대표 자동 포커스·장 단위 통합·지연 제거
 - 연속 요청3건을 함께 반영: HISTORY NEXUS/MIND MAP 출처 선택 시 중요도·연결 수·강도를 반영한 대표 항목으로 즉시 포커스; 같은 장의 하위 절/소제목을 하나로 묶기; 불필요한 지연 제거. 구현 원본 mind-layout.js, 기본 카메라·초기 로딩·역사 출처 비교는 index.html, 빌드 재내장.
 - chapterSource34는 명시적 한국어 장 번호/영문 Chapter·Ch./경로의 N. 제목만 식별. 책·부 prefix+장 번호를 키로 쓰고 소제목은 제외. 목록에는 장 단위 레이블만 표시. 다른 책·부는 분리, 장이 없으면 기존 출처 유지. source/evidence/원래 sources ID/등록 원본/저장 키/공개 data/*.json은 변경하지 않음. 역사 sources의 title/locator를 묶되 matchesHistorySource34가 원래 ID를 해석하므로 출처 상세와 AI 원문은 보존. visible/focusNodes/draw/showEvent/relationText가 동일 조건 사용.
