@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const source=await readFile(new URL('../mind-layout.js',import.meta.url),'utf8'),html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+const els=new Map(),el=id=>{if(!els.has(id))els.set(id,{value:'all',textContent:'',children:[],replaceChildren(...items){this.children=items;},append(item){this.children.push(item);},add(item){this.children.push(item);},classList:{add(){}}});return els.get(id);};
+const context={structuredClone,$:el,Option:class{constructor(text,value){this.textContent=text;this.value=value;}},mergeMind(){},refreshSources(){},source:'all',fileView09:{mind:'A'},shelf:{},mindRelation:null};
+vm.createContext(context);const run=(code,values={})=>{Object.assign(context,values);return vm.runInContext(code,context);};
+run(source.split('// UI integration.')[0]);
+run(source.slice(source.indexOf('// UI integration.'),source.indexOf('let mindLayoutMode11=')));
+const plain=value=>JSON.parse(JSON.stringify(value));
+const chapter=value=>run('chapterSource34(value)',{value});
+for(const [a,b] of [['책 / 제1장 제목 / 제1절 A','책 / 1장 서두'],['책 · 1장 A','책 / 제1장 B'],['책 / 3. 제목 / 소제목','책 / 제3장 다른 소제목'],['Book / Chapter 2 A / Section 1','Book / CH. 2 B']])assert.equal(chapter(a).key,chapter(b).key);
+assert.notEqual(chapter('책A / 제1장 제목').key,chapter('책B / 제1장 제목').key);
+assert.notEqual(chapter('책 / 제1장').key,chapter('책 / 제2장').key);
+assert.equal(chapter('출처 미분류'),null);assert.equal(chapter('책 / 1.1 소절'),null);
+const node=(id,importance=3,extra={})=>({id,title:id,description:id,importance,...extra}),edge=(id,from,to,strength=3,extra={})=>({id,from,to,type:'direct',description:id,strength,...extra});
+let nodes=[node('a',5),node('b',4),node('c',1),node('d',1)],edges=[edge('ab','a','b',1),edge('bc','b','c',5),edge('bd','b','d',5)],before=JSON.stringify({nodes,edges});
+assert.equal(run('sourceRepresentative34(nodes,edges).id',{nodes,edges}),'b','Balanced hub beats isolated high importance');
+assert.equal(run('sourceRepresentative34([...nodes].reverse(),[...edges].reverse()).id'),'b');
+assert.equal(JSON.stringify({nodes,edges}),before);
+assert.equal(run('sourceRepresentative34([],[] )'),null);
+assert.equal(run('sourceRepresentative34(nodes,[]) .id',{nodes:[node('z',3),node('a',3)]}),'a','Stable ID tie break');
+nodes=[node('a',4),node('b',4),node('c',1),node('d',1)];edges=[edge('ac','a','c',1),edge('bd','b','d',5)];assert.equal(run('sourceRepresentative34(nodes,edges).id',{nodes,edges}),'b','Strength breaks equal degree/importance');
+edges[0].strength=5;assert.equal(run('sourceRepresentative34(nodes,edges).id',{edges}),'a');
+edges=[edge('ac','a','c'),edge('bd','b','d')];delete edges[0].strength;edges[0].type='background';delete edges[1].strength;assert.equal(run('sourceRepresentative34(nodes,edges).id',{edges}),'a','Missing strength stays neutral across causal types');
+const base=run('sourceRepresentative34(nodes,edges).id');edges.push(edge('ac-duplicate','c','a'));assert.equal(run('sourceRepresentative34(nodes,edges).id',{edges}),base,'Reverse duplicate does not inflate neighbor count');
+// Both raw strings and legacy source IDs merge complete chapters, without rewriting originals.
+const data={schema_version:1,kind:'mindmap',concepts:[node('a',5,{source:'책 / 제1장 제목 / 소절A'}),node('b',4,{source:'책 / 1장 소절B'}),node('c',1,{sources:['s1']}),node('out',5,{source:'책 / 제2장'})],relations:[edge('ab','a','b',5,{source:'책 / 1장 연결A'}),edge('bc','b','c',5,{source:'책 / 제1장 연결B'}),edge('outside','out','a',5,{source:'책 / 제2장'})],sources:[{id:'s1',title:'책',locator:'제1장 / 추가 근거'}]};
+before=JSON.stringify(data);const grouped=run('mindSourceIndex33(data)',{data});assert.equal(grouped.labels.size,2);assert.equal(JSON.stringify(data),before);
+run('refreshMindSources33(data)');run("mindSource33=chapterSource34('책 / 제1장').key");let view=run('refreshMindSources33(data)');assert.deepEqual(Array.from(view.concepts,c=>c.id),['a','b','c']);assert.equal(view.relations.length,2);assert.equal(run('refreshMindSources33(data)'),view,'Filtered view reused between selections');
+// Actual history source handler: chapter-local scoring, importance filter, relation reset and camera movement.
+const h={sources:[{id:'h1',title:'책 / 제1장 제목 / 절A'},{id:'h2',title:'책 / 1장 절B'},{id:'other',title:'책 / 제2장'}],events:[node('a',5,{sources:['h1']}),node('b',4,{sources:['h2']}),node('c',1,{sources:['h2']}),node('out',5,{sources:['other']})],relations:[edge('ab','a','b',5,{sources:['h1']}),edge('bc','b','c',5,{sources:['h2']}),...Array.from({length:12},(_,i)=>edge('ext'+i,'out','a',5,{sources:['other']}))]};
+let focused=null,flights=0,draws=0;Object.assign(context,{db:h,sourceIds:row=>row.sources||[],source:'h1',selected:'out',selectedRel:'old',detailReturn:{},frame:1,cancelAnimationFrame(){},history:['out'],hi:0,E:id=>h.events.find(e=>e.id===id),ensureIndex(){},adjIndex:new Map(),draw(){draws++;},showEvent(id){focused=id;},positions:new Map(h.events.map(e=>[e.id,{x:10,y:20}])),usable:()=>({w:1000,h:800}),center(){flights++;},fit(){},mindFrame:0});
+el('importance').value='0';run('refreshSources()');assert.equal(el('sourceFilter').children.length,3);assert.equal(context.source,chapter('책 / 제1장').key);
+for(const line of html.split('\n').filter(line=>line.startsWith('function sourceIds(')||line.startsWith('function focus(id,')))run(line);
+run('focusHistorySource34()');assert.equal(focused,'b');assert.equal(context.selected,'b');assert.equal(context.selectedRel,null);assert.equal(flights,1);assert.equal(context.source,chapter('책 / 제1장').key,'Keep chosen source after focus');
+el('importance').value='5';run('focusHistorySource34()');assert.equal(focused,'a','Existing minimum importance still applies');
+el('importance').value='6';run('focusHistorySource34()');assert.equal(context.selected,null);assert(el('detailTitle').textContent.includes('사건 없음'));
+// UI data cache invalidates on every data/file boundary, without serializing the book on each click.
+let reads=0,pub=data,loc={},shelf=context.shelf;
+Object.assign(context,{parts:()=>({pub,loc}),dataFor(){reads++;return structuredClone(pub);},mindSelected:'out',mindLayoutMode11:'auto',mindFocus11:null,mobile:()=>false,selectMind(id){context.mindSelected=id;focused=id;},drawMind(){draws++;},showMind(){},mindFit(){}});
+el('mindScope').value='file';run('readMindData34()');run('readMindData34()');assert.equal(reads,1);
+pub=structuredClone(data);run('readMindData34()');assert.equal(reads,2);
+loc={};run('readMindData34()');assert.equal(reads,3);
+context.shelf={};run('readMindData34()');assert.equal(reads,4);
+context.fileView09.mind='B';run('readMindData34()');assert.equal(reads,5);
+run('refreshMindSources33(readMindData34())');
+run("focusMindSource34(chapterSource34('책 / 제1장').key)");assert.equal(focused,'b');assert.equal(run('mindSource33'),chapter('책 / 제1장').key);assert.equal(reads,5,'Focus reuses selected file data');
+const draw=source.slice(source.indexOf('drawMind=function(){'),source.indexOf('const selectMindLegacy11='));assert(!draw.includes('stable('),'Avoid whole-book serialization on each selection');
+// Camera changes are immediate and cancel any previous animation.
+let updates=0;Object.assign(context,{camera:{},updateCamera(){updates++;}});run(html.match(/function animate\(to,flight=false\)\{[^\n]*?\}(?=function center)/)[0]);run('animate({x:12,y:34,k:1},true)');assert.deepEqual(plain(context.camera),{x:12,y:34,k:1});assert.equal(updates,1);
+Object.assign(context,{mindPositions:new Map([['b',{x:10,y:20}]]),ms:{clientWidth:1000,clientHeight:800},mindTransform(){updates++;}});run(html.split('\n').find(line=>line.startsWith('function mindFlight(id)')));run("mindFlight('b')");assert.equal(updates,2);
+assert(html.includes('await Promise.all([loadPublished()'),'Startup loads independently');
+console.log('PASS: chapter-only grouping in both modes, source-local balanced representatives, strength/neutral/tie rules, actual history and mind handlers, cache reuse/invalidation, immediate cameras and parallel startup.');

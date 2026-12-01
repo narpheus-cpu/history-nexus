@@ -146,10 +146,37 @@ function placeMindLabels11(anchors,width,height){
   for(let label of labels){slots.sort((a,b)=>Math.hypot(a.x-label.x,a.y-label.y)-Math.hypot(b.x-label.x,b.y-label.y)||a.y-b.y||a.x-b.x);let slot=slots.shift();if(slot){label.x=slot.x;label.y=slot.y;}else label.hidden=true;}
   return labels;
 }
+// Use only explicit chapter markers; subsection titles remain in the original records.
+function chapterSource34(value){
+  if(typeof value!=='string')return null;
+  let text=value.trim(),match=/(?:^|[\s/·:>|｜(（\[【—–-])(?:제\s*)?(\d+)\s*장(?=$|[\s/·:>|｜)）\]】.,—–-])/.exec(text),number,prefix;
+  if(match){number=String(Number(match[1]));prefix=text.slice(0,match.index).trim();}
+  else{
+    match=/(?:^|[\s/·:>|｜(（\[【—–-])(?:chapter|ch\.)\s*(\d+|[ivxlcdm]+)(?=$|[\s/·:>|｜)）\]】.,—–-])/i.exec(text);
+    if(match){number=match[1].toUpperCase();if(/^\d+$/.test(number))number=String(Number(number));prefix=text.slice(0,match.index).trim();}
+    else{match=/(?:^|\s*[/|｜>]\s*)(\d+)[.)]\s+/.exec(text);if(!match)return null;number=String(Number(match[1]));prefix=text.slice(0,match.index).trim();}
+  }
+  prefix=prefix.replace(/[\s/·:>|｜(（\[【—–-]+$/g,'').replace(/\s+/g,' ');
+  let book=prefix.replace(/\s+[·|｜>]\s+|\s*\/\s*/g,' / '),label=(prefix?prefix+' / ':'')+'제'+number+'장';
+  return {key:'chapter:'+JSON.stringify([book,number]),label};
+}
+// Equal-weight navigation score; never writes assessments into the original data.
+function sourceRepresentative34(nodes,relations,includeParents=false){
+  let adjacent=new Map(nodes.map(node=>[node.id,new Map()]));
+  const link=(a,b,weight)=>{if(a===b||!adjacent.has(a)||!adjacent.has(b))return;for(let [from,to] of [[a,b],[b,a]])adjacent.get(from).set(to,Math.max(adjacent.get(from).get(to)||0,weight));};
+  // Causal type is not strength. Missing strength is a neutral compatibility value.
+  for(let relation of relations)link(relation.from,relation.to,Number.isFinite(relation.strength)&&relation.strength>=1&&relation.strength<=5?relation.strength:3);
+  if(includeParents)for(let node of nodes)for(let parent of node.parent_ids||[])if(!adjacent.get(node.id).has(parent))link(node.id,parent,3);
+  let rows=nodes.map(node=>({node,importance:Number.isFinite(node.importance)&&node.importance>=1&&node.importance<=5?node.importance:3,count:adjacent.get(node.id).size,strength:[...adjacent.get(node.id).values()].reduce((sum,weight)=>sum+weight,0)})),maxCount=1,maxStrength=1;
+  for(let row of rows){maxCount=Math.max(maxCount,row.count);maxStrength=Math.max(maxStrength,row.strength);}
+  for(let row of rows)row.score=row.importance/5+row.count/maxCount+row.strength/maxStrength;
+  rows.sort((a,b)=>b.score-a.score||b.importance-a.importance||b.count-a.count||b.strength-a.strength||mindOrder11(a.node.id,b.node.id));
+  return rows[0]?.node||null;
+}
 // Sources are display-only memberships. Never infer chapters from fields or layout clusters.
 function mindSources33(row){
   let keys=new Map();
-  const add=(value,prefix)=>{if(typeof value==='string'&&value.trim())keys.set(prefix+value.trim(),value.trim());};
+  const add=(value,prefix)=>{if(typeof value==='string'&&value.trim()){let chapter=prefix==='text:'?chapterSource34(value):null;keys.set(chapter?.key||prefix+value.trim(),chapter?.label||value.trim());}};
   for(let record of [row,...(Array.isArray(row?.interpretations)?row.interpretations:[]),...(Array.isArray(row?.evidence_records)?row.evidence_records:[])]){
     add(record?.source,'text:');
     for(let id of Array.isArray(record?.sources)?record.sources:[])add(id,'id:');
@@ -158,7 +185,7 @@ function mindSources33(row){
 }
 function mindSourceIndex33(data){
   let labels=new Map(),members=new Map(data.concepts.map(c=>[c.id,new Set()])),relations=new Map();
-  const collect=row=>{let keys=mindSources33(row);for(let [key,label] of keys){let registered=key.startsWith('id:')?(data.sources||[]).find(s=>s.id===label):null;labels.set(key,registered?.title||label);}return new Set(keys.keys());};
+  const collect=row=>{let keys=mindSources33(row),grouped=new Set();for(let [key,label] of keys){let registered=key.startsWith('id:')?(Array.isArray(data.sources)?data.sources:[]).find(s=>s.id===label):null,chapter=registered?chapterSource34([registered.title,registered.locator].filter(Boolean).join(' / ')):null,group=chapter?.key||key;labels.set(group,chapter?.label||registered?.title||label);grouped.add(group);}return grouped;};
   for(let c of data.concepts)members.set(c.id,collect(c));
   for(let r of data.relations){let keys=collect(r);relations.set(r.id,keys);for(let id of [r.from,r.to])for(let key of keys)members.get(id)?.add(key);}
   return {labels,members,relations};
@@ -169,17 +196,49 @@ function mindSourceView33(data,key,index=mindSourceIndex33(data)){
   return {...data,concepts:concepts.map(c=>({...c,parent_ids:(c.parent_ids||[]).filter(id=>ids.has(id))})),relations:data.relations.filter(r=>ids.has(r.from)&&ids.has(r.to)&&(key==='unassigned'?!index.relations.get(r.id)?.size:index.relations.get(r.id)?.has(key)))};
 }
 // UI integration.
-let mindSource33='all',mindSourceFile33=null,mindFullData33=null;
+let mindSource33='all',mindSourceFile33=null,mindFullData33=null,mindSourceCache34=null,mindSourcePickerData34=null,mindReadCache34=null,mindLayoutData34=null;
+function readMindData34(){
+  let p=parts('mind'),signature=[p.pub,p.loc,shelf,fileView09.mind,$('mindScope').value];
+  if(mindReadCache34&&signature.every((value,index)=>value===mindReadCache34.signature[index]))return mindReadCache34.data;
+  let data=dataFor($('mindScope').value,'mind');mindReadCache34={signature,data};return data;
+}
+let historySourceGroups34=new Map();
+function matchesHistorySource34(row){return sourceIds(row).some(id=>id===source||historySourceGroups34.get(id)?.key===source);}
+refreshSources=function(){
+  let picker=$('sourceFilter'),groups=new Map();historySourceGroups34=new Map();
+  for(let item of db.sources){let chapter=chapterSource34([item.title,item.locator].filter(Boolean).join(' / ')),group=chapter||{key:item.id,label:item.title};historySourceGroups34.set(item.id,group);if(!groups.has(group.key))groups.set(group.key,group.label);}
+  if(historySourceGroups34.has(source))source=historySourceGroups34.get(source).key;
+  picker.replaceChildren(new Option('모든 출처','all'));for(let [key,label] of [...groups].sort((a,b)=>a[1].localeCompare(b[1],'ko',{numeric:true})))picker.add(new Option(label,key));
+  if(source!=='all'&&!groups.has(source))source='all';picker.value=source;picker.title=picker.selectedOptions?.[0]?.textContent||'모든 출처';
+};
+function focusHistorySource34(){
+  cancelAnimationFrame(frame);source=$('sourceFilter').value;selectedRel=null;detailReturn=null;
+  let relations=db.relations.filter(r=>source==='all'||matchesHistorySource34(r)),members=new Set();
+  for(let relation of relations){members.add(relation.from);members.add(relation.to);}
+  let nodes=db.events.filter(e=>e.importance>=Number($('importance').value)&&(source==='all'||matchesHistorySource34(e)||members.has(e.id))),target=sourceRepresentative34(nodes,relations);
+  if(target){focus(target.id);return;}
+  selected=null;draw();$('detailTitle').textContent='선택한 출처·중요도에 맞는 사건 없음';$('detailDate').textContent='';$('detailBody').replaceChildren();$('aiActions').classList.add('hidden');$('detailBack').classList.add('hidden');fit();
+}
+function focusMindSource34(key){
+  cancelAnimationFrame(mindFrame);mindSource33=key;mindRelation=null;
+  mindFullData33=readMindData34();mindData=refreshMindSources33(mindFullData33);
+  let target=sourceRepresentative34(mindData.concepts,mindData.relations,true);
+  if(target){selectMind(target.id);return;}
+  drawMind();showMind(mindSelected);mindFit();
+}
 function refreshMindSources33(data){
-  let file=typeof fileView09==='undefined'?null:fileView09.mind,index=mindSourceIndex33(data),picker=$('mindSourceFilter33');
+  let file=typeof fileView09==='undefined'?null:fileView09.mind,picker=$('mindSourceFilter33');
+  if(mindSourceCache34?.data!==data)mindSourceCache34={data,index:mindSourceIndex33(data),views:new Map()};
+  let index=mindSourceCache34.index;
   if(file!==mindSourceFile33){mindSource33='all';mindSourceFile33=file;mindRelation=null;}
   let unassigned=[...index.members.values()].some(keys=>!keys.size);
   if(mindSource33!=='all'&&!index.labels.has(mindSource33)&&!(mindSource33==='unassigned'&&unassigned)){mindSource33='all';mindRelation=null;}
-  picker.replaceChildren(new Option('모든 출처','all'));
-  for(let [key,label] of [...index.labels].sort((a,b)=>a[1].localeCompare(b[1],'ko',{numeric:true})))picker.append(new Option(label,key));
-  if(unassigned)picker.append(new Option('출처 미등록','unassigned'));
+  if(mindSourcePickerData34!==data){picker.replaceChildren(new Option('모든 출처','all'));
+    for(let [key,label] of [...index.labels].sort((a,b)=>a[1].localeCompare(b[1],'ko',{numeric:true})))picker.append(new Option(label,key));
+    if(unassigned)picker.append(new Option('출처 미등록','unassigned'));mindSourcePickerData34=data;}
   picker.value=mindSource33;picker.title=picker.selectedOptions?.[0]?.textContent||'모든 출처';
-  return mindSourceView33(data,mindSource33,index);
+  if(!mindSourceCache34.views.has(mindSource33))mindSourceCache34.views.set(mindSource33,mindSourceView33(data,mindSource33,index));
+  return mindSourceCache34.views.get(mindSource33);
 }
 let mindLayoutMode11='auto',mindFocus11=null,mindResult11=null,mindCacheKey11='',mindMigrationNotice11='';
 function mindSingleBook11(){return true;}
@@ -200,8 +259,8 @@ mindFit=function(){let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity
 // Allow zooming back out to the fitted scale for larger maps.
 mindZoom=function(f,x=ms.clientWidth/2,y=ms.clientHeight/2){let k=Math.max(.0001,Math.min(3,mindCamera.k*f));mindCamera={x:x-(x-mindCamera.x)*k/mindCamera.k,y:y-(y-mindCamera.y)*k/mindCamera.k,k};mindTransform();};
 drawMind=function(){
-  mindFullData33=dataFor($('mindScope').value,'mind');mindData=refreshMindSources33(mindFullData33);let layoutMode=mindMode11(),key=stable({data:mindData,mode:layoutMode,focus:layoutMode==='focus'?mindFocus11:null});
-  if(key!==mindCacheKey11){mindResult11=layoutMind11(mindData,{mode:layoutMode,focus:mindFocus11,overview:layoutMode==='network'});mindCacheKey11=key;}
+  mindFullData33=readMindData34();mindData=refreshMindSources33(mindFullData33);let layoutMode=mindMode11(),key=layoutMode+':'+(layoutMode==='focus'?mindFocus11:'');
+  if(mindLayoutData34!==mindData||key!==mindCacheKey11){mindResult11=layoutMind11(mindData,{mode:layoutMode,focus:mindFocus11,overview:layoutMode==='network'});mindCacheKey11=key;mindLayoutData34=mindData;}
   mindPositions=mindResult11.positions;if(!mindData.concepts.some(c=>c.id===mindSelected))mindSelected=mindResult11.root||null;mw.replaceChildren();
   if(!mindResult11.root){T(mw,30,150,'개념 데이터 없음','');$('mindLayoutInfo11').textContent='표시할 개념 없음';$('mindVisible11').textContent='전체 0개 개념 · 0개 관계';$('mindClusterSelect11').replaceChildren(new Option('분야 선택·확대',''));mindTransform();return;}
   let defs=S('defs',{},mw),marker=S('marker',{id:'mindArrow11',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:5,markerHeight:5,orient:'auto-start-reverse'},defs);S('path',{d:'M0 0 L10 5 L0 10 Z',fill:'#7a8ea6'},marker);
@@ -228,7 +287,8 @@ function setupMindLayout11(){
   let style=html('style');style.textContent='.mind-toolbar{flex-wrap:wrap;max-width:calc(100% - 24px);gap:5px}.mind-toolbar select{max-width:170px}.mind-layout-caption11{position:absolute;left:14px;top:84px;max-width:calc(100% - 28px);font-size:11px;color:#526680;background:#fffffff0;border-radius:9px;padding:7px 10px;pointer-events:none}.mind-layout-caption11 span{display:block}.mind-cluster11{cursor:pointer}.mind-compact11 .mind-sub11{display:none}.mind-facts11{background:#f3f6fa;border-radius:12px;padding:12px;margin-bottom:15px}.mind-facts11 p{font-size:12px}.mind-map .legend{max-width:calc(100% - 24px);font-size:10px}@media(max-width:700px){.mind-layout-caption11{top:110px;font-size:10px}.mind-toolbar{left:8px;top:8px}.mind-toolbar button{padding:7px}.mind-toolbar select{font-size:11px;max-width:148px}.mind-map .legend{bottom:92px}}';document.head.append(style);
   let select=html('select');select.id='mindLayoutMode11';select.setAttribute('aria-label','마인드맵 배치 기준');select.append(new Option('자동 · 집필 의도','auto'),new Option('A · 집필 의도','author'),new Option('B · 네트워크·분야','network'),new Option('C · 선택 개념 집중','focus'));select.onchange=()=>{mindLayoutMode11=select.value;if(select.value==='focus')mindFocus11=mindSelected;drawMind();showMind(mindSelected);mindFit();};document.querySelector('.mind-toolbar').prepend(select);
   let clusterPicker=html('select');clusterPicker.id='mindClusterSelect11';clusterPicker.setAttribute('aria-label','지식 분야 선택');clusterPicker.append(new Option('분야 선택·확대',''));clusterPicker.onchange=()=>{if(!clusterPicker.value)return;mindLayoutMode11='focus';mindFocus11=clusterPicker.value;mindSelected=clusterPicker.value;select.value='focus';drawMind();showMind(mindSelected);mindFlight(mindSelected);};select.after(clusterPicker);
-  let sourcePicker=html('select');sourcePicker.id='mindSourceFilter33';sourcePicker.setAttribute('aria-label','마인드맵 출처·챕터 선택');sourcePicker.append(new Option('모든 출처','all'));sourcePicker.onchange=()=>{cancelAnimationFrame(mindFrame);mindSource33=sourcePicker.value;mindRelation=null;drawMind();showMind(mindSelected);mindFit();};clusterPicker.after(sourcePicker);
+  let sourcePicker=html('select');sourcePicker.id='mindSourceFilter33';sourcePicker.setAttribute('aria-label','마인드맵 출처·챕터 선택');sourcePicker.append(new Option('모든 출처','all'));sourcePicker.onchange=()=>{focusMindSource34(sourcePicker.value);};clusterPicker.after(sourcePicker);
+  $('sourceFilter').onchange=focusHistorySource34;
   let caption=html('div',undefined,'mind-layout-caption11');for(let id of ['mindLayoutInfo11','mindVisible11']){let span=html('span');span.id=id;caption.append(span);}document.querySelector('.mind-map').append(caption);document.querySelector('.mind-map .legend').textContent='크기=중요도 · 거리=연결 단계/강도 · 군집=분야 · 점선=포함/구성 · 파선=대조 · 화살표=관계 방향';
   let toolbar=document.querySelector('.mind-toolbar');new ResizeObserver(()=>{caption.style.top=(toolbar.offsetTop+toolbar.offsetHeight+8)+'px';}).observe(toolbar);
 }
