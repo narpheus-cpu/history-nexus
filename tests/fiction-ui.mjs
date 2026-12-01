@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import vm from 'node:vm';
+const require=createRequire(import.meta.url),F=require('../fiction-core.js'),source=await readFile(new URL('../fiction-ui.js',import.meta.url),'utf8'),library=JSON.parse(await readFile(new URL('../data/fiction.json',import.meta.url),'utf8'));
+// DOM model exercises real handlers without network writes, real user storage or browser state.
+const ids=new Map(),classes=new Map();let document;
+class Node{
+  constructor(tag='div',text='',className=''){this.tagName=tag;this.textContent=text||'';this.children=[];this.attributes={};this.dataset={};this.events={};this._value='';this.className=className;this.style={};this.clientWidth=1000;this.clientHeight=700;this.scrollTop=0;this.disabled=false;this.open=false;this.checked=false;}
+  set id(v){this._id=v;ids.set(v,this);}get id(){return this._id;}
+  set className(v){this.classes=new Set(String(v||'').split(' '));this.classList={add:(...v)=>v.forEach(x=>this.classes.add(x)),remove:(...v)=>v.forEach(x=>this.classes.delete(x)),contains:x=>this.classes.has(x),toggle:(x,on)=>{if(on===undefined)on=!this.classes.has(x);on?this.classes.add(x):this.classes.delete(x);}};}get className(){return [...this.classes].join(' ');}
+  append(...nodes){for(let n of nodes){if(n.parentElement)n.parentElement.children=n.parentElement.children.filter(x=>x!==n);this.children.push(n);n.parentElement=this;}}
+  replaceChildren(...nodes){this.children=[];this.append(...nodes);}
+  after(n){this.parentElement?.append(n);}before(n){this.parentElement?.append(n);}
+  replaceWith(n){let p=this.parentElement;p.children[p.children.indexOf(this)]=n;n.parentElement=p;}
+  setAttribute(k,v){this.attributes[k]=String(v);if(k==='class')this.className=v;if(k==='data-id')this.dataset.id=v;}
+  getAttribute(k){return this.attributes[k]??null;}
+  addEventListener(k,fn){this.events[k]=fn;}
+  querySelectorAll(selector){let out=[];for(let c of this.children){if(selector.startsWith('.')?c.classes.has(selector.slice(1)):c.tagName===selector)out.push(c);out.push(...c.querySelectorAll(selector));}return out;}
+  querySelector(s){return this.querySelectorAll(s)[0]||new Node();}
+  get options(){return this.children.filter(c=>c.tagName==='option');}
+  get selectedOptions(){return [this.options.find(o=>o.value===this._value)||this.options[0]].filter(Boolean);}
+  get value(){return this.tagName==='select'?(this.selectedOptions[0]?.value||''):this._value;}set value(v){this._value=v;}
+  set innerHTML(s){this.children=[];for(let m of s.matchAll(/<([a-zA-Z]+)[^>]*\bid="([^"]+)"[^>]*>/g)){let n=new Node(m[1]);n.id=m[2];let cls=m[0].match(/class="([^"]*)"/);if(cls)n.className=cls[1];this.append(n);}}
+  focus(){document.activeElement=this;}showModal(){this.open=true;}close(){this.open=false;}
+  closest(){return null;}getBoundingClientRect(){return {left:0,top:0};}click(){return this.onclick?.();}
+}
+const node=id=>{if(!ids.has(id)){let n=new Node();n.id=id;return n;}return ids.get(id);};
+const docBody=new Node(),head=new Node();document={body:docBody,head,getElementById:id=>ids.get(id)||null,createElement:tag=>new Node(tag),createElementNS:(_ns,tag)=>new Node(tag),createComment:()=>new Node(),addEventListener(){},querySelector:s=>{if(!classes.has(s)){let n=new Node();docBody.append(n);classes.set(s,n);}return classes.get(s);}};
+for(let id of ['histTab','mindTab','settingsBtn','jsonSettingsPanel10','backupLocal','backupStatus10','extractInfo','extractText','extractDialog','historyMain','mindMain','jsonViewSelect','resetLocal','remoteLoad','settingsStatus']){docBody.append(node(id));}
+node('histTab').className='active';
+const store=new Map(),messages=[],downloads=[],legacyModes=[];let localCounter=0;
+const context={encode:s=>Buffer.from(s).toString('base64'),decode:s=>Buffer.from(s,'base64').toString('utf8'),document,window:{addEventListener(){}},Fiction40:F,FICTION_PROMPT40:'PROMPT',FICTION_SAMPLE40:library,structuredClone,readStore:(k,f)=>structuredClone(store.get(k)??f),writeStore:(k,v)=>{store.set(k,structuredClone(v));return true;},html:(tag,text,cls)=>new Node(tag,text,cls),Option:function(text,value){let n=new Node('option',text);n.value=value;return n;},shelf:{version:1,history:[],mind:[]},shelfReady08:true,shelfBusy:false,busy:false,checkShelf07(){},applyShelf07:async v=>{context.shelf=v;},saveShelf07:async v=>{context.shelf=v;},stable:JSON.stringify,crypto:{randomUUID:()=>String(++localCounter)},showSettingsTab10(){},backupLocal10(){},switchMode:m=>{legacyModes.push(m);},saveCurrentView36(){},syncMobile38(){},closeMobile38(){},openMobile38(){},mobile:()=>false,location:{protocol:'file:'},fetch(){throw Error('Unexpected network');},toast:s=>messages.push(s),download:(name,value)=>downloads.push({name,value}),finishLoading35(){context.loadingActive35=false;},beginLoading35:()=>1,paintLoading35:async()=>{},loadingActive35:true,ResizeObserver:class{observe(){}},TextEncoder,TextDecoder,Uint8Array,DataView,Blob,URL,setTimeout,clearTimeout,prompt:()=>null,confirm:()=>false,mobileContext38:new Node(),mobileFilters38:new Node(),mobileQuery38:{matches:false},currentGitConfig16(){throw Error('No live credentials');}};
+vm.createContext(context);const run=s=>vm.runInContext(s,context);run(source);await Promise.resolve();await Promise.resolve();run("switchMode('fiction')");assert(!node('fictionMain40').classList.contains('hidden'));assert(node('historyMain').classList.contains('hidden'));assert(node('fictionTab40').classList.contains('active'));assert.equal(node('fictionChapter40').value,'ch1');assert.equal(node('fictionTitle40').textContent,'서윤');
+run("fictionSetChapter40('ch5')");assert.equal(node('fictionCurrent40').textContent,'제5장 · 현관의 기록');assert(run("fictionView40.visible.has('records')"));run("fictionSelect40('records')");assert.equal(node('fictionTitle40').textContent,'현관 출입 기록');assert(node('fictionBody40').children.some(n=>String(n.textContent).includes('본문'))===false);
+run("fictionSetChapter40('ch2')");assert(!run("fictionView40.visible.has('records')"));assert(!node('fictionItems40').children.some(n=>n.textContent.includes('현관 출입 기록')));assert(!node('fictionChapter40').options.filter(o=>o.dataset.order>2).some(o=>o.textContent.includes('현관')),'Future chapter titles stay hidden');
+run("showSettingsTab10('json')");assert(!node('fictionSettingsPanel40').classList.contains('hidden'));assert(node('jsonSettingsPanel10').classList.contains('hidden'));node('fictionPrompt40').click();assert.equal(node('extractText').value,'PROMPT');assert(node('extractDialog').open);
+// Actual local registration uses the shelf snapshot, retaining every original collection.
+context.newEntries=[{id:'other',name:'文学.json',patch:structuredClone(library.files[0].patch)}];let key=await run('fictionLocalSave40(newEntries)');assert.equal(key,'local:1');assert.equal(context.shelf.fiction.length,1);assert.deepEqual(context.shelf.history,[]);assert.deepEqual(context.shelf.fiction[0].patch,library.files[0].patch);await run('fictionLocalSave40(newEntries)');assert.equal(context.shelf.fiction.length,1,'Duplicate uploads are idempotent');
+run("syncFictionFiles40();selectFictionFile40('local:1')");assert.equal(node('fictionFile40').value,'local:1');run("fictionSetChapter40('ch5');fictionCamera40={x:321,y:-123,k:.38};fictionRemember40()");let saved=store.get('nexus-fiction-view-v1');assert.equal(saved.camera.k,.38);assert(!JSON.stringify(saved).includes('versions'),'View preference holds metadata only');run("switchMode('history')");assert(node('fictionMain40').classList.contains('hidden'));assert(!node('historyMain').classList.contains('hidden'));assert(node('histTab').classList.contains('active'));assert.equal(legacyModes.at(-1),'history');run("switchMode('fiction')");assert.equal(run('fictionCamera40.k'),.38,'Remember exact custom zoom on returning');
+// Restoring an old pre-FICTION backup retains novel files; current backups include them.
+context.snapshot={version:1,history:[],mind:[]};await run('applyShelf07(snapshot)');assert.equal(context.shelf.fiction.length,1);
+context.shelfReady08=false;await assert.rejects(run('fictionLocalSave40(newEntries)'),/준비/);context.shelfReady08=true;
+// A failed online phase leaves the already saved browser copy intact and reports uncertainty.
+context.currentGitConfig16=()=>({repo:'owner/repo',branch:'main',token:'MEMORY_ONLY'});let requestCount=0;context.fetch=async(url,request)=>{requestCount++;if(request.method==='GET')return {ok:false,status:404,json:async()=>({message:'not found'})};throw Error('network uncertain');};run("fictionPending40={entries:newEntries,name:'another.json'}");node('fictionTarget40').tagName='input';node('fictionTarget40').value='both';await node('fictionApply40').click();assert.equal(context.shelf.fiction.length,2);assert(node('fictionNotice40').textContent.includes('로컬 저장 완료'));assert(node('fictionNotice40').textContent.includes('완료 여부'));assert.equal(requestCount,2,'Uncertain PUT must not be retried');assert(!JSON.stringify(context.shelf).includes('MEMORY_ONLY'));
+console.log('PASS: actual FICTION UI lifecycle, chapter/spoiler controls, shared Settings and prompt, original-safe/idempotent local uploads, remembered camera, legacy tab restoration, old-backup retention and partial online failure.');

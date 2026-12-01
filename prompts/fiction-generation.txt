@@ -1,0 +1,586 @@
+첨부된 소설만 분석해 History Nexus의 FICTION 탭에 단독 업로드할 JSON을 만들어. 추리·미스터리뿐 아니라 순문학·성장·가족·연애·사회소설에도 적용해. 외부 줄거리·등장인물 해설·작가 인터뷰·상식으로 원문의 공백을 채우지 마. 작품이나 판본이 불명확하면 확인된 범위만 분석해. 아래 계약에 맞는 순수 JSON 파일을 제공하고, 코드펜스·주석·생략기호·후행 쉼표를 넣지 마.
+
+[작업과 누적 저장]
+먼저 목차·장면·화자 전환을 파악하고, 원문에서 확인한 서술 순서대로 chapters를 작성해. 장 구분이 없으면 확인 가능한 장면/절을 분석 단위로 삼고 title에 장면 단위임을 밝혀. order는 공개/독서 순서의 양의 정수이며 서로 달라야 해. 소설 내 시간순과 혼동하지 마.
+분량이 크면 읽은 구간까지 완결되는 누적 JSON을 저장해. coverage.through_chapter는 현재 파일에 포함된 마지막 챕터 ID, complete는 작품 전체 분석 완료 여부야. 미독 부분을 분석한 척하지 말고 notes에 범위를 적어. 누적 작업은 이전 누적본을 실제로 읽은 뒤 ID와 과거 버전을 그대로 보존하고 뒤의 챕터/버전을 추가해. 미리 등록한 미래 인물/빈 사건/다른 파일 ID를 참조하지 마. 모든 참조는 현재 한 JSON 안에서 해결돼야 해.
+
+[요소 선별]
+entities의 type은 person(인물), event(외적 사건 또는 서사적으로 중요한 내적 변화), place(장소), object(사물·단서·문서), statement(발언·증언·소문·편지 속 주장), theme(주제·정서·상징·내면 갈등), question(의문·가설)이야. 중요한 요소만 선별해. 순문학을 억지 범죄 추리로 바꾸지 말고, 인물의 욕망·관계 변화·기억·상실·내적 선택·반복 상징을 필요한 만큼 포함해. 근거 없는 심리 진단이나 작가 의도 단정은 하지 마. 해석은 interpreted, 추론은 inferred로 표시해.
+모든 요소와 관계는 versions를 가져. 각 버전에는 label, description, status, known_from, evidence가 필수야. label은 그 시점에 공개된 이름/표현만, description은 그 시점에 확인 가능한 내용만 적어. 뒤의 별칭·정체·사망·범인 여부를 처음 버전에 넣지 마. 반전 후에는 새 버전을 추가해. 처음부터 정체를 아는 동일 ID로 합쳐서 앞 장의 지도에 노출하지 말고, 정체가 밝혀지기 전 별개 인물로 제시된 대상은 별개 ID로 유지한 뒤 뒤 챕터에 동일 인물이라는 관계를 공개해.
+
+[상태와 근거]
+status는 presented(본문에서 사실로 제시됨), claimed(누군가의 주장), inferred(추정), interpreted(문학적 해석), disputed(자료/주장 충돌), refuted(반박됨), uncertain(미확정) 중 하나야. presented도 작중 제시 상태이며 작품 밖의 객관적 진실을 보증한다는 뜻이 아니야. 신뢰하기 어려운 화자의 판단·전언·꿈·상상은 그 성격을 description에 명시하고 필요하면 claimed/uncertain을 사용해.
+evidence는 1개 이상의 {chapter, locator, note}. chapter는 그 근거가 서술된 실제 챕터 ID, locator는 확인 가능한 절/장면/문단/페이지 위치, note는 근거의 짧고 쉬운 요약이야. 없는 페이지나 원문 인용을 만들지 마. 가능한 한 대량 직접인용 대신 요약해. 뒤 챕터의 증거를 앞 버전 evidence에 넣지 마. 새 증거·수정·반박·해석의 공개는 새 버전에 따로 기록해. 같은 항목에는 독자 공개 챕터가 같은 버전을 두 개 넣지 말고 해당 장 종료 시점의 상태로 하나로 정리해.
+
+[시점과 지식 — 중요]
+chapters.narration은 first / third_limited / third_omniscient / mixed / other / unknown 중 하나. pov_ids는 명시적으로 확인된 시점 인물 ID 배열이며 없으면 []야. 3인칭을 자동으로 전지적이라 간주하지 마.
+known_from은 {관점: 해당 버전을 알 수 있게 된 챕터 ID} 형태의 객체야. reader 키는 반드시 있어야 하고, 다른 키는 현재 파일의 person ID만 사용할 수 있어. reader는 독자에게 공개된 시점, 인물 키는 그 인물이 그 내용을 안다고 본문에서 확인되는 시점이야. 인물의 참석·발언·발화자 추정·서술 순서만으로 지식이나 믿음을 자동 확정하지 마. 확인 못 하면 해당 인물 키를 생략해. 소설 속 인물은 독자 공개 전에 알고 있을 수 있으므로 인물 키의 챕터가 reader보다 앞일 수 있지만, 앱은 reader 공개 시점까지는 어느 관점에서도 숨겨. reader를 특정 인물의 속마음과 동일시하지 마.
+의미·정체·관계·신뢰도가 바뀌면 새 버전에 바뀐 내용과 근거를 기록하고, 그 버전이 인물에게도 전달됐는지 별도로 판단해. 독자는 반박 자료를 봤어도 등장인물에게 전해지지 않았다면 해당 인물의 known_from을 새 버전에 넣지 마. 믿음과 발언은 서로 다른 항목/관계로 표현하고, 인물이 거짓말했다는 근거가 없으면 단정하지 마.
+
+[대사 발화자 오인 방지 — 최우선 점검]
+쌍따옴표 안에 있다는 이유만으로 직전 인물, 시점 인물, 화자에게 대사를 배정하지 마. 대화 앞뒤의 문장, 발화 표지, 호칭, 응답 내용, 장면 참여자, 문단 전환, 인용 속 인용, 편지·독백·회상·전언 여부를 함께 대조해. 대사의 내용이 그 인물의 지식·위치와 모순되는지도 확인해. 대화가 번갈아 나온다는 규칙은 보조 단서일 뿐 확정 근거가 아니야.
+statement의 모든 버전에는 attribution이 필수야. status는 certain / estimated / unknown, candidates는 person ID 배열, reason은 판단 근거, reported_by는 말을 전달한 인물 ID 또는 null, narrator_id는 확인 가능한 서술자 인물 ID 또는 null이야. 서술자가 인물이 아니거나 확인되지 않으면 null로 둬. 서술자와 발화자, 전달자를 같은 것으로 복사하지 마.
+- certain: 본문에 발화자가 명시되거나 주변 문맥으로 명백히 특정되는 경우에만 사용. candidates에는 정확히 한 명.
+- estimated: 문맥상 후보가 있지만 확정이 의심스러우면 사용. 후보 1명 이상과 구체적인 reason을 넣고, label/description에서도 '발화자 추정'이라고 밝혀. 후보가 하나여도 추정은 추정이야.
+- unknown: 합리적으로 특정하기 어려우면 candidates: []로 하고 미상이라고 밝혀. 억지로 후보를 만들지 마.
+추정 발화자를 확정 발화 관계, 그 인물의 범행·지식·믿음·알리바이의 확정 근거로 사용하지 마. 뒤에 발화자가 밝혀지면 그 챕터의 새 버전을 추가하고 과거 추정을 덮어쓰지 마. 후보 이름 자체가 뒤에 밝혀지는 정보라면 이전 버전에 넣지 마.
+
+[관계]
+relations는 id, from, to, kind, versions가 필수. from/to는 entities ID야. kind는 social(사회·가족·협력·대립), participation(사건 관여), location(위치), evidence(지지·반박·단서), speech(인물→진술의 발화 귀속), inner(욕망·믿음·정서·내적 갈등), theme(주제·상징), other 중 하나. 실제 관계명과 방향·근거는 각 버전 label/description/evidence에 설명해. 같은 요소 사이에 여러 종류의 관계가 있을 수 있어. 단순 동시 등장·같은 장 출현을 인과로 바꾸지 마.
+주장 카드의 존재와 주장의 사실 여부를 구분해. 'A가 B를 봤다고 말했다'는 statement와, 'B가 현장에 있었다'는 주장/관계를 분리할 수 있어. 뒤 자료가 충돌하면 관련 관계/진술의 새 버전을 disputed 또는 refuted로 만들고 근거를 추가해. 원래 발언 자체를 삭제하지 마.
+관계는 양쪽 요소가 독자에게 공개된 뒤에만 공개해. kind:speech에서 status:presented를 쓰려면 해당 시점의 진술 attribution이 certain이고 발화자가 from과 정확히 일치해야 해. 추정/미상 귀속을 표현해야 한다면 inferred 또는 uncertain으로 제한해.
+
+[소설 연표 — 서술 순서가 아니라 소설 속 시간순]
+type:event의 모든 버전에는 story_time이 필수야. order는 소설 속 시간순을 정렬하기 위한 숫자 또는 null이며 연도가 아니야. 회상으로 뒤 챕터에 등장한 어린 시절 사건이 앞선 사건이면 더 작은 order를 사용해. 간격은 실제 기간을 뜻하지 않아. 소수·음수도 가능하며 동시 사건은 같은 숫자를 쓸 수 있어. 같은 숫자는 선후관계가 정해졌다는 뜻이 아니므로 label/reason에 설명해.
+story_time 필드: order, label(예: 작중의 상대적인 시점 설명), certainty(explicit / estimated / unknown), reason(배치 근거), 선택 after(이 사건보다 앞선 event ID 배열).
+- explicit: 본문이 시간순을 명시하거나 확실한 시간 표지가 있을 때.
+- estimated: 선후관계가 불분명하지만 정황상 합리적으로 어림 배치할 때. 허용되지만 반드시 reason에 근거와 불확실성을 밝히고 label에도 '추정'을 넣어. 임의의 정확한 날짜·시각·연도를 만들어 넣지 마.
+- unknown: 합리적인 추정도 어려우면 order:null. 미확정을 서술순으로 조용히 대체하지 마. 이 경우에도 label과 reason에 불확실성을 설명해.
+after는 현재 버전 공개 시점까지 등장한 선행 사건만 참조해. 순환 관계 금지. 숫자 order와 after가 서로 모순되면 본문을 다시 확인해. 동일 순위/순서 미상의 항목을 프로그램이 나열하는 기술적인 순서와 작품에서 확정된 시간순을 혼동하지 마. 꿈·가정·거짓 증언 속 사건은 status와 description에 그 성격을 남겨 실제 발생 확정 사건으로 둔갑시키지 마.
+
+[최종 자체 검수]
+1. 아래 JSON Schema의 필드·형식·enum과 정확히 일치하는지 검사해. 임의 필드·필수 필드 누락 금지. chapters/entities/relations ID는 파일 전체에서 중복되지 않아야 하고 reader는 예약어라 ID로 쓰지 마. ID는 영문·숫자·._:- 1~100자야.
+2. 모든 ID와 챕터 참조가 파일 안에 실제 있는지, coverage가 마지막 챕터인지 검사해.
+3. 앞 장 버전에 뒤의 정체·증거·별칭·결말이 섞이지 않았는지 역으로 검사해.
+4. 쌍따옴표 속 각 대사의 발화자/전달자/서술자를 다시 확인하고, 의심스러운 귀속은 estimated 또는 unknown으로 내려.
+5. 추정·주장·문학적 해석을 presented로 단정하지 않았는지 확인해.
+6. 연표 order가 챕터 order를 그대로 복사한 값이 아닌지, 회상/선행 사건/동시성/추정/미상을 반영했는지 검사해.
+7. 한 번에 완성하기 어려우면 확인한 범위의 독립형 누적본을 제공해. 오류를 숨기려고 근거·관계·기존 버전을 임의 삭제하거나 본문을 창작하지 마.
+
+[앱이 실제 검증하는 JSON Schema — 값 예시가 아닌 형식 정의]
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "History Nexus FICTION v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "fiction"
+    },
+    "work": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "author": {
+          "type": "string"
+        },
+        "genre": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "through_chapter": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "through_chapter",
+        "complete"
+      ],
+      "additionalProperties": false
+    },
+    "chapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "narration": {
+            "type": "string",
+            "enum": [
+              "first",
+              "third_limited",
+              "third_omniscient",
+              "mixed",
+              "other",
+              "unknown"
+            ]
+          },
+          "pov_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "order",
+          "title",
+          "narration",
+          "pov_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "person",
+              "event",
+              "place",
+              "object",
+              "statement",
+              "theme",
+              "question"
+            ]
+          },
+          "versions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "presented",
+                    "claimed",
+                    "inferred",
+                    "interpreted",
+                    "disputed",
+                    "refuted",
+                    "uncertain"
+                  ]
+                },
+                "known_from": {
+                  "type": "object",
+                  "required": [
+                    "reader"
+                  ],
+                  "patternProperties": {
+                    "^[A-Za-z0-9_.:-]{1,100}$": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "evidence": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "chapter": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                      },
+                      "locator": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "note": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "chapter",
+                      "locator",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "attribution": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "certain",
+                        "estimated",
+                        "unknown"
+                      ]
+                    },
+                    "candidates": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                      },
+                      "uniqueItems": true
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "reported_by": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "narrator_id": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "candidates",
+                    "reason",
+                    "reported_by",
+                    "narrator_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "story_time": {
+                  "type": "object",
+                  "properties": {
+                    "order": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "certainty": {
+                      "type": "string",
+                      "enum": [
+                        "explicit",
+                        "estimated",
+                        "unknown"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "after": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                      },
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "order",
+                    "label",
+                    "certainty",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "label",
+                "description",
+                "status",
+                "known_from",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "versions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "social",
+              "participation",
+              "location",
+              "evidence",
+              "speech",
+              "inner",
+              "theme",
+              "other"
+            ]
+          },
+          "versions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "presented",
+                    "claimed",
+                    "inferred",
+                    "interpreted",
+                    "disputed",
+                    "refuted",
+                    "uncertain"
+                  ]
+                },
+                "known_from": {
+                  "type": "object",
+                  "required": [
+                    "reader"
+                  ],
+                  "patternProperties": {
+                    "^[A-Za-z0-9_.:-]{1,100}$": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "evidence": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "chapter": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                      },
+                      "locator": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "note": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "chapter",
+                      "locator",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "attribution": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "certain",
+                        "estimated",
+                        "unknown"
+                      ]
+                    },
+                    "candidates": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                      },
+                      "uniqueItems": true
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "reported_by": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "narrator_id": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "candidates",
+                    "reason",
+                    "reported_by",
+                    "narrator_id"
+                  ],
+                  "additionalProperties": false
+                },
+                "story_time": {
+                  "type": "object",
+                  "properties": {
+                    "order": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "certainty": {
+                      "type": "string",
+                      "enum": [
+                        "explicit",
+                        "estimated",
+                        "unknown"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "after": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,100}$"
+                      },
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "order",
+                    "label",
+                    "certainty",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "label",
+                "description",
+                "status",
+                "known_from",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "kind",
+          "versions"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "work",
+    "coverage",
+    "chapters",
+    "entities",
+    "relations"
+  ],
+  "additionalProperties": false
+}
