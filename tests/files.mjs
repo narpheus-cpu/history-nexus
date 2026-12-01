@@ -159,6 +159,7 @@ Object.assign(sandbox, {
   location:{protocol:'https:'}, navigator:{}, selected:null,
   loadPublished:async()=>copy(history), readStore:(key,fallback)=>copy(fallback), writeStore:()=>true,
   installHistory:()=>{}, focus:()=>{}, RULERS:copy(rulerSample.rulers), publishedRulers10:null,
+  loadedFile35:()=>{},setLoading35:()=>{},paintLoading35:async()=>{},
   fetch:async url=>({ok:true,json:async()=>url.includes('rulers.json')?copy(noRulers):copy(mind)})
 });
 element('rulerGroup').replaceChildren=()=>{};
