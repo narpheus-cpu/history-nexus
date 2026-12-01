@@ -90,7 +90,7 @@ function syncMobile38(){
   if(!mind&&$('focusMode').value==='focus')labels.push('인과 집중');
   mobileFilters38.textContent=labels.join(' · ');mobileFilters38.classList.toggle('hidden',!labels.length);
 }
-document.addEventListener('change',syncMobile38);
+document.addEventListener('change',()=>syncMobile38());
 const syncFilesBefore38=syncFileUI09;syncFileUI09=function(...args){let result=syncFilesBefore38(...args);syncMobile38();return result;};
 function rememberSizeMobile38(){resizeViewport38={...size(),mw:ms.clientWidth,mh:ms.clientHeight,narrow:mobile()};}
 const switchBefore38=switchMode;switchMode=function(...args){closeMobile38();let result=switchBefore38(...args);rememberSizeMobile38();syncMobile38();return result;};
