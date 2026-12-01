@@ -14,7 +14,8 @@ function check(nodes,edges,root){
 }
 let nodes=[node('ema','person','이 소설의 주인공이다.'),node('naoto'),node('clue','object'),node('weak'),node('isolated','place')];
 let edges=[edge('father','ema','naoto','아버지–딸'),edge('daughter','naoto','ema','딸–아버지'),edge('clue','ema','clue','발견한 단서'),edge('weak','ema','weak','불확실한 관계','uncertain')];
-let {g,r}=check(nodes,edges);assert.equal(g.root,'ema');assert.deepEqual(g.positions.get('ema'),{x:0,y:0});assert.notEqual(r.get('father').d,r.get('daughter').d,'Opposite directions need separate lanes');
+let {g,r}=check(nodes,edges);let oldSpacing=L.layout(nodes,edges,undefined,1);for(let [id,p] of g.positions){assert(Math.abs(p.x-oldSpacing.positions.get(id).x*1.5)<1e-9);assert(Math.abs(p.y-oldSpacing.positions.get(id).y*1.5)<1e-9);} // Card dimensions stay fixed; only center distances expand.
+assert.equal(g.root,'ema');assert.deepEqual(g.positions.get('ema'),{x:0,y:0});assert.notEqual(r.get('father').d,r.get('daughter').d,'Opposite directions need separate lanes');
 assert.equal(check(nodes,edges,'clue').g.root,'clue','Objects can become the exploration center');
 assert.equal(L.layout(nodes,edges,'hidden-future-person').root,'ema','Hidden preferred roots must fall back without disclosing them');
 let many=Array.from({length:55},(_,i)=>node('n'+i,i%4?'person':'object',i===0?'주인공이다.':'다른 요소'));

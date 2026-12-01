@@ -11,7 +11,7 @@ const FictionLayout43=(()=>{
     let clarity={presented:1,claimed:.85,inferred:.7,interpreted:.7,disputed:.65,refuted:.65,uncertain:.5}[e.version.status]||.7;
     return clarity*(1+Math.log2(1+Math.min(12,citations))*.45);
   }
-  function layout(nodes,edges,preferred){
+  function layout(nodes,edges,preferred,spacing=1.5){
     nodes=[...nodes].sort((a,b)=>a.id.localeCompare(b.id));let by=new Map(nodes.map(n=>[n.id,n])),adj=new Map(nodes.map(n=>[n.id,new Map()])),scores=new Map(nodes.map(n=>[n.id,0]));
     edges=edges.filter(e=>by.has(e.from)&&by.has(e.to)&&e.from!==e.to).sort((a,b)=>a.id.localeCompare(b.id));
     for(let e of edges){let w=weight(e);for(let [a,b] of [[e.from,e.to],[e.to,e.from]])adj.get(a).set(b,(adj.get(a).get(b)||0)+w);}
@@ -47,6 +47,7 @@ const FictionLayout43=(()=>{
       if(!best)best={x:0,y:Math.max(...placed.map(p=>p.y+H))+H+60};
       positions.set(n.id,best);placed.push(box(best));occupied.add(box(best));
     }
+    for(let p of positions.values()){p.x*=spacing;p.y*=spacing;}
     return {root,positions,scores,adj};
   }
   function wrap(text,max=190){let lines=[],line='',width=0;for(let c of Array.from(text)){let w=/[\u0000-\u00ff]/.test(c)?7:12.5;if(width+w>max&&line){lines.push(line);line='';width=0;}line+=c;width+=w;}if(line||!lines.length)lines.push(line);return {lines,w:Math.max(...lines.map(s=>Array.from(s).reduce((v,c)=>v+(/[\u0000-\u00ff]/.test(c)?7:12.5),0)))+20,h:lines.length*17+10};}
