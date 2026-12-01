@@ -77,6 +77,14 @@ const FictionLayout43=(()=>{
     }
     return result;
   }
-  return {layout,routes,overlap,weight,wrap};
+  function orderItems(items,data,view,sort='appearance'){
+    const orders=new Map(data.chapters.map(c=>[c.id,c.order])),original=new Map(data.entities.map((e,i)=>[e.id,{e,i}])),first=new Map();
+    for(let item of items){let entry=original.get(item.id);first.set(item.id,Math.min(...(entry?.e.versions||[item.version]).map(v=>orders.get(v.known_from.reader)??Infinity).filter(n=>n<=view.cutoff)));}
+    const scores=new Map(view.entities.map(e=>[e.id,0])),neighbors=new Map(view.entities.map(e=>[e.id,new Set()]));
+    for(let e of view.relations){if(!scores.has(e.from)||!scores.has(e.to))continue;let w=weight(e);for(let [a,b] of [[e.from,e.to],[e.to,e.from]]){scores.set(a,scores.get(a)+w);neighbors.get(a).add(b);}}
+    for(let [id,near] of neighbors)scores.set(id,scores.get(id)+near.size*.8);
+    return [...items].sort((a,b)=>(sort==='importance'?(scores.get(b.id)||0)-(scores.get(a.id)||0):0)||first.get(a.id)-first.get(b.id)||(original.get(a.id)?.i??0)-(original.get(b.id)?.i??0));
+  }
+  return {layout,routes,overlap,weight,wrap,orderItems};
 })();
 if(typeof module!=='undefined')module.exports=FictionLayout43;

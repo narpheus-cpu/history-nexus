@@ -7,7 +7,7 @@ assert.equal(html.match(/<script id="nexusVisual42">\n([\s\S]*?)\n<\/script>/)?.
 assert.equal(V.card('person',true).fill,'#142333');assert.equal(V.card('person',true).stroke,'#e65a08');assert.equal(V.card('object').fill,'#eaf6f3');assert.equal(V.card('event').fill,'#f8ecee');assert.equal(V.card('statement').fill,'#fff3e8');assert.equal(V.card('place').fill,'#f0f3f8');assert.equal(V.card('theme',false,false,true).stroke,'#3f8eae');
 assert.equal(V.edge('evidence','presented').color,'#238f87');assert.equal(V.edge('participation','presented').color,'#547ea9');assert(V.edge('other','claimed').dash);assert.equal(V.edge('evidence','refuted').color,'#a23e4e');assert.equal(V.tone('분야 A'),V.tone('분야 A'));
 assert(!/\b(fetch|saveShelf07|writeStore|download|setTimeout)\s*\(/.test(source),'Theme performs no I/O or artificial waiting');assert(!/(?:camera|mindCamera|fictionCamera40)\.(?:x|y|k)\s*=(?!=)/.test(source),'Theme never changes map cameras');
-assert(source.includes('header .app-tab'));assert(source.includes('@media(max-width:760px)'));assert(source.includes('aria-pressed'));
+assert(source.includes('header .app-tab'));assert(source.includes('@media(max-width:760px)'));assert(source.includes('.fiction-category-check49:focus-visible'));
 class Node{
   constructor(tag,attrs={}){this.tag=tag;this.tagName=tag==='button'?'BUTTON':tag;this.attributes={};this.children=[];this.dataset={};this.style={};this.textContent='';this.classList={toggle:(key,on)=>{let names=new Set((this.attributes.class||'').split(' '));on?names.add(key):names.delete(key);this.attributes.class=[...names].join(' ');}};for(let [k,v] of Object.entries(attrs))this.setAttribute(k,v);}
   setAttribute(k,v){this.attributes[k]=String(v);}getAttribute(k){return this.attributes[k]??null;}

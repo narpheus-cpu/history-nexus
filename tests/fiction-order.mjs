@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url),L=require('../fiction-layout.js');
+const v=(chapter,label)=>({label,description:label,status:'presented',known_from:{reader:chapter},evidence:[]});
+const a={id:'a',type:'event',versions:[{...v('c1','먼저 서술된 사건'),story_time:{order:10}}]},b={id:'b',type:'event',versions:[{...v('c2','나중에 서술된 과거 사건'),story_time:{order:1}}]},c={id:'c',type:'person',versions:[v('c1','같은 장의 인물')]};
+const data={chapters:[{id:'c1',order:1},{id:'c2',order:2},{id:'future',order:9}],entities:[b,c,a],relations:[]};
+const entities=[a,b,c].map(n=>({id:n.id,type:n.type,version:n.versions[0]})),relations=[{id:'r1',from:'a',to:'b',version:v('c2','관계')},{id:'r2',from:'b',to:'c',version:v('c2','관계')}],view={entities,relations,cutoff:2};
+const ids=items=>items.map(n=>n.id),snapshot=JSON.stringify({data,view});
+assert.deepEqual(ids(L.orderItems(entities,data,view,'appearance')),['c','a','b'],'Reader reveal order, with stable JSON order inside a chapter, must not use story chronology');
+assert.deepEqual(ids(L.orderItems(entities,data,view,'importance')),['b','c','a'],'The most connected currently revealed item comes first; ties use appearance');
+assert.deepEqual(ids(L.orderItems(entities.filter(e=>e.id!=='c'),data,view,'importance')),['b','a'],'Category filters must not recalculate literary importance from an isolated subset');
+assert.equal(JSON.stringify({data,view}),snapshot,'Sorting cannot mutate source or view data');
+let futureData=structuredClone(data);futureData.entities[2].versions.push({...v('future','스포일러'),evidence:Array.from({length:30},(_,i)=>({chapter:'future',locator:String(i)}))});futureData.relations.push({id:'future-edge',from:'a',to:'c',versions:[v('future','숨긴 관계')]});
+for(let sort of ['appearance','importance'])assert.deepEqual(ids(L.orderItems(entities,futureData,view,sort)),ids(L.orderItems(entities,data,view,sort)),'Future source additions must not affect current list order');
+console.log('PASS: first-reveal order versus story time, same-chapter fallback, weighted visible-network ranking, filtered-list consistency, stable ties, source immutability and future-information isolation.');
