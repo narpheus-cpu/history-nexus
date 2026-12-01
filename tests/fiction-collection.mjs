@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {makeCollection50} from './helpers/fiction-collection-fixture.mjs';
+const require=createRequire(import.meta.url),F=require('../fiction-core.js'),data=makeCollection50(),snapshot=JSON.stringify(data);
+assert.deepEqual(F.validate(data).errors,[]);
+const ids=(cut,pov='reader')=>[...F.safeView(data,cut,pov).visible];
+assert.deepEqual(ids(1).sort(),['a_person','a_statement']);assert(ids(2).includes('a_event'));
+assert.deepEqual(ids(3).sort(),['b_object','b_person','b_question']);assert(!ids(3).some(id=>id.startsWith('a_')));assert(!ids(3).includes('b_event'));
+assert(ids(4).includes('b_event'));assert(F.safeView(data,4).relations.every(e=>e.id.startsWith('b_')));assert.equal(F.safeView(data,0).entities.length,0);
+assert(F.changes(data,3).has('b_person'));assert(!F.changes(data,3).has('a_person'));assert.equal(F.storyAt(data,4),'story_b');assert.deepEqual(F.scopedChapters(data,3).map(c=>c.id),['b1','b2']);
+assert.deepEqual(F.timeline(data,2).map(e=>e.id),['a_event']);assert.deepEqual(F.timeline(data,4).map(e=>e.id),['b_event']);assert(!JSON.stringify(F.timelineRows(data,4)).includes('A 사건'));
+let legacy=structuredClone(data);delete legacy.work.structure;delete legacy.stories;legacy.chapters.forEach(c=>delete c.story_id);assert.deepEqual(F.validate(legacy).errors,[]);assert(F.safeView(legacy,4).visible.has('a_person'),'Without the marker, existing cumulative behavior stays intact');
+let partial=makeCollection50();partial.stories=partial.stories.slice(0,1);partial.chapters=partial.chapters.slice(0,2);partial.entities=partial.entities.filter(e=>e.id.startsWith('a_'));partial.relations=partial.relations.filter(e=>e.id.startsWith('a_'));partial.coverage={through_chapter:'a2',complete:false};assert.deepEqual(F.validate(partial).errors,[]);
+function fails(edit,pattern){let d=makeCollection50();edit(d);assert(F.validate(d).errors.some(e=>pattern.test(e)),F.validate(d).errors.join('\n'));}
+fails(d=>delete d.stories,/stories/);fails(d=>delete d.chapters[0].story_id,/story_id/);fails(d=>d.work.structure='single',/collection/);fails(d=>d.stories.push({...d.stories[0]}),/중복/);
+fails(d=>d.entities[0].versions.push({...structuredClone(d.entities[0].versions[0]),known_from:{reader:'b1'},evidence:[{chapter:'b1',locator:'가상',note:'검사'}]}),/같은 수록 작품/);
+fails(d=>d.relations.find(e=>e.id==='b_participation').from='a_person',/독립 작품/);
+fails(d=>d.entities.find(e=>e.id==='b_event').versions[0].known_from.b_person='a1',/같은 수록 작품/);
+fails(d=>d.entities.find(e=>e.id==='b_event').versions[0].evidence[0].chapter='a1',/근거는 같은 수록 작품/);
+fails(d=>d.entities.find(e=>e.id==='a_statement').versions[0].attribution.candidates=['b_person'],/독립 작품/);
+fails(d=>d.chapters[2].pov_ids=['a_person'],/독립 작품/);
+fails(d=>d.entities.find(e=>e.id==='b_event').versions[0].story_time.after=['a_event'],/독립 작품/);
+fails(d=>{d.chapters[1].order=3;d.chapters[2].order=2;},/교차/);
+let knowledge=makeCollection50();knowledge.entities.find(e=>e.id==='b_event').versions[0].known_from.b_person='b1';assert(!F.safeView(knowledge,3,'b_person').visible.has('b_event'),'Character knowledge cannot bypass reader gating');
+let names=makeCollection50();names.entities.filter(e=>e.type==='person').forEach(e=>e.versions.forEach(v=>v.label='나'));assert.equal(F.safeView(names,2).entities.filter(e=>e.type==='person').length,1);assert.equal(F.safeView(names,4).entities.filter(e=>e.type==='person').length,1);
+assert.equal(JSON.stringify(data),snapshot);
+console.log('PASS: marker-only isolation, within-story accumulation, per-story timeline and changes, partial books, namesake isolation, all cross-story reference guards, reader/POV gating and immutable legacy behavior.');

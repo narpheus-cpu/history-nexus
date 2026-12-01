@@ -1,3 +1,4 @@
+import {makeCollection50} from './helpers/fiction-collection-fixture.mjs';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createRequire} from 'node:module';
@@ -10,8 +11,8 @@ assert(html.includes(core));assert(html.includes(ui));
 const generated=await read('prompts/fiction-generation.txt');
 assert(generated.length<=8000);assert(Array.from(generated).length<=8000);assert(generated.replace(/\n/g,'\r\n').length<=8000,'Windows clipboard line endings must also fit');
 assert(!generated.includes('{{FICTION_SCHEMA}}'));assert(html.includes(JSON.stringify(generated)),'The UI must embed the bounded complete prompt');
-const compact=JSON.parse(generated.slice(generated.indexOf('{"$schema"'))),version=compact.$defs.version;delete compact.$defs;
-const expand=value=>Array.isArray(value)?value.map(expand):value&&typeof value==='object'?value.$ref==='#/$defs/version'?structuredClone(version):Object.fromEntries(Object.entries(value).map(([k,v])=>[k,expand(v)])):value;
+const compact=JSON.parse(generated.slice(generated.indexOf('{"$schema"'))),definitions=compact.$defs;delete compact.$defs;
+const expand=value=>Array.isArray(value)?value.map(expand):value&&typeof value==='object'?value.$ref?expand(structuredClone(definitions[value.$ref.split('/').at(-1)])):Object.fromEntries(Object.entries(value).map(([k,v])=>[k,expand(v)])):value;
 assert.deepEqual(expand(compact),F.schema,'Compact prompt schema must retain every rule of the actual app contract');
 for(let required of ['대사 발화자 오인 방지','estimated','unknown','reported_by','narrator_id','순문학','소설 속 시간순','소수·음수','누적','외부','제3장']){if(required==='제3장')continue;assert(prompt.includes(required),required);}
 const old=JSON.stringify(sample);let early=F.safeView(sample,2);assert(!early.visible.has('records'));assert(!early.entities.some(e=>e.version.label.includes('충돌')));assert(early.relations.every(e=>early.visible.has(e.from)&&early.visible.has(e.to)));assert(!JSON.stringify(early.entities).includes('알리바이'));
@@ -39,6 +40,7 @@ while(new DataView(bytes.buffer).getUint32(offset,true)===0x04034b50){let view=n
 assert.equal(files.size,7);assert(files.get('xl/workbook.xml').includes('소설 속 시간순'));const sheet=files.get('xl/worksheets/sheet1.xml');assert.match(sheet,/<c r="C2"[^>]*>[\s\S]*?<t[^>]*>도현의 외출<\/t>/);assert.match(sheet,/<c r="C3"[^>]*>[\s\S]*?<t[^>]*>서재의 사건<\/t>/);assert(sheet.includes('추정'));assert(sheet.includes('소설 속 시점'));assert(!sheet.includes('시작 연도'));assert(sheet.includes('state="frozen"'));assert(sheet.includes('<autoFilter'));assert(!sheet.includes('<f>'));
 context.data=sample;let small=vm.runInContext("fictionWorkbook40(data,2,'reader')",context);assert(!(new TextDecoder().decode(await small.arrayBuffer())).includes('현관 출입 기록'),'Current-scope XLSX contains no future data in any sheet');
 let weird=clone();weird.entities.find(e=>e.id==='incident').versions[0].description='=HYPERLINK("evil") <x> & text';context.data=weird;let safe=vm.runInContext("fictionWorkbook40(data,5,'reader')",context);assert(!(new TextDecoder().decode(await safe.arrayBuffer())).includes('<f>'),'Workbook text is not executable formula');
+context.collection50=makeCollection50();let collectionBook50=vm.runInContext("fictionWorkbook40(collection50,4,'reader')",context),collectionXML50=new TextDecoder().decode(await collectionBook50.arrayBuffer());assert(collectionXML50.includes('B 사건'));assert(collectionXML50.includes('두 번째 독립 이야기'));assert(!collectionXML50.includes('A 사건'));assert(!collectionXML50.includes('첫 번째 독립 이야기'));
 await mkdir(process.env.TEMP+'\\fiction-qa',{recursive:true});
 const output=process.env.TEMP+'\\fiction-qa\\fiction-timeline.xlsx';await writeFile(output,bytes);
 console.log('PASS: strict contract/prompt/schema parity, chapter and knowledge gating, retained reversals, uncertain speakers, flashback chronology, pure literature, original preservation and actual XLSX XML/escaping/spoiler scope.');console.log('XLSX QA:',output);

@@ -17,6 +17,10 @@ await writeFile(new URL('fiction.schema.json',root),fictionSchema+'\n');
 const promptSchema=structuredClone(fictionContract.schema);
 promptSchema.$defs={version:promptSchema.properties.entities.items.properties.versions.items};
 for(let kind of ['entities','relations'])promptSchema.properties[kind].items.properties.versions.items={$ref:'#/$defs/version'};
+// Share ID/reference schemas as well as versions; expanded schema remains exactly equivalent.
+const promptID=structuredClone(fictionContract.schema.properties.work.properties.id),promptRefs=structuredClone(fictionContract.schema.properties.chapters.items.properties.pov_ids),idJSON=JSON.stringify(promptID),refsJSON=JSON.stringify(promptRefs);
+function sharePrompt50(value){if(!value||typeof value!=='object')return value;if(JSON.stringify(value)===refsJSON)return {$ref:'#/$defs/refs'};if(JSON.stringify(value)===idJSON)return {$ref:'#/$defs/id'};return Array.isArray(value)?value.map(sharePrompt50):Object.fromEntries(Object.entries(value).map(([k,v])=>[k,sharePrompt50(v)]));}
+const sharedPrompt50=sharePrompt50(promptSchema);Object.assign(promptSchema,sharedPrompt50);promptSchema.$defs.id=promptID;promptSchema.$defs.refs={...promptRefs,items:{$ref:'#/$defs/id'}};
 const fictionPrompt=(await readFile(new URL('prompts/fiction.txt',root),'utf8')).replace(/\r\n/g,'\n').replace('{{FICTION_SCHEMA}}',JSON.stringify(promptSchema));
 if(fictionPrompt.length>8000||Array.from(fictionPrompt).length>8000||fictionPrompt.replace(/\n/g,'\r\n').length>8000)throw Error('FICTION generation prompt exceeds 8000 characters');
 await writeFile(new URL('prompts/fiction-generation.txt',root),fictionPrompt);

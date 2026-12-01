@@ -9,7 +9,7 @@ const Fiction40=(()=>{
   const storyTime=object({order:{anyOf:[{type:'number'},{type:'null'}]},label:text,certainty:choice(['explicit','estimated','unknown']),reason:{type:'string'},after:refs},['order','label','certainty','reason']);
   const evidence=object({chapter:id,locator:text,note:text});
   const version=object({label:text,description:{type:'string'},status:choice(statuses),known_from:{type:'object',required:['reader'],patternProperties:{[ID]:id},additionalProperties:false},evidence:{type:'array',minItems:1,items:evidence},attribution,story_time:storyTime},['label','description','status','known_from','evidence']);
-  const schema={$schema:'https://json-schema.org/draft/2020-12/schema',title:'History Nexus FICTION v1',...object({schema_version:{const:1},kind:{const:'fiction'},work:object({id,title:text,author:{type:'string'},genre:{type:'string'}},['id','title']),coverage:object({through_chapter:id,complete:{type:'boolean'},notes:{type:'string'}},['through_chapter','complete']),chapters:{type:'array',minItems:1,items:object({id,order:{type:'integer',minimum:1},title:text,narration:choice(['first','third_limited','third_omniscient','mixed','other','unknown']),pov_ids:refs})},entities:array(object({id,type:choice(types),versions:{type:'array',minItems:1,items:version}})),relations:array(object({id,from:id,to:id,kind:choice(kinds),versions:{type:'array',minItems:1,items:version}}))})};
+  const schema={$schema:'https://json-schema.org/draft/2020-12/schema',title:'History Nexus FICTION v1',...object({schema_version:{const:1},kind:{const:'fiction'},work:object({id,title:text,author:{type:'string'},genre:{type:'string'},structure:choice(['single','collection'])},['id','title']),coverage:object({through_chapter:id,complete:{type:'boolean'},notes:{type:'string'}},['through_chapter','complete']),chapters:{type:'array',minItems:1,items:object({id,order:{type:'integer',minimum:1},title:text,narration:choice(['first','third_limited','third_omniscient','mixed','other','unknown']),pov_ids:refs,story_id:id},['id','order','title','narration','pov_ids'])},stories:{type:'array',minItems:1,items:object({id,title:text})},entities:array(object({id,type:choice(types),versions:{type:'array',minItems:1,items:version}})),relations:array(object({id,from:id,to:id,kind:choice(kinds),versions:{type:'array',minItems:1,items:version}}))},['schema_version','kind','work','coverage','chapters','entities','relations'])};
   function shape(value,s,path,errors){
     const fail=message=>errors.push(path+': '+message);
     if(s.anyOf){if(!s.anyOf.some(option=>{let found=[];shape(value,option,path,found);return !found.length;}))fail('값 형식을 확인해');return;}
@@ -24,12 +24,17 @@ const Fiction40=(()=>{
       for(let [key,item] of Object.entries(value)){let sub=s.properties?.[key]||Object.entries(s.patternProperties||{}).find(([pattern])=>new RegExp(pattern).test(key))?.[1];if(sub)shape(item,sub,path+'.'+key,errors);else if(s.additionalProperties===false)fail('정의되지 않은 필드: '+key);}
     }
   }
+  const isCollection=data=>data?.work?.structure==='collection';
+  function storyAt(data,cutoff){return isCollection(data)?[...data.chapters].filter(c=>c.order<=cutoff).sort((a,b)=>a.order-b.order).at(-1)?.story_id||null:null;}
+  function scopedChapters(data,cutoff){let story=storyAt(data,cutoff);return data.chapters.filter(c=>!isCollection(data)||!!story&&c.story_id===story);}
   const chapters=data=>new Map(data.chapters.map(ch=>[ch.id,ch.order]));
   const when=(version,perspective,orders)=>orders.get(version.known_from[perspective])??Infinity;
   function active(record,cutoff,perspective,orders){return record.versions.filter(v=>when(v,'reader',orders)<=cutoff&&when(v,perspective,orders)<=cutoff).sort((a,b)=>when(a,perspective,orders)-when(b,perspective,orders)||when(a,'reader',orders)-when(b,'reader',orders)).at(-1)||null;}
   function validate(data){
     let errors=[],warnings=[];shape(data,schema,'$',errors);if(errors.length)return {errors,warnings};
     const orders=chapters(data),entities=new Map(),all=new Set(),chapterOrders=new Set();
+    if(isCollection(data)){if(!data.stories?.length)errors.push('collection은 stories 목록이 필요해.');for(let story of data.stories||[]){if(all.has(story.id)||story.id==='reader')errors.push('수록 작품 ID 중복 또는 예약어: '+story.id);all.add(story.id);}}
+    else if(data.stories!==undefined||data.chapters.some(c=>c.story_id!==undefined))errors.push('stories/story_id를 쓰려면 work.structure를 collection으로 표시해.');
     for(let chapter of data.chapters){if(all.has(chapter.id))errors.push('중복 ID: '+chapter.id);all.add(chapter.id);if(chapterOrders.has(chapter.order))errors.push('챕터 order 중복: '+chapter.order);chapterOrders.add(chapter.order);}
     for(let record of [...data.entities,...data.relations]){if(all.has(record.id)||record.id==='reader')errors.push('중복 또는 예약 ID: '+record.id);all.add(record.id);}
     for(let entity of data.entities)entities.set(entity.id,entity);
@@ -50,6 +55,16 @@ const Fiction40=(()=>{
         if(v.status==='inferred'||v.status==='interpreted')warnings.push(record.id+': '+(v.status==='inferred'?'추정':'해석')+'을 사실과 구분해 표시');
       }
     }
+    if(isCollection(data)){
+      const stories=new Set((data.stories||[]).map(s=>s.id)),chapterStory=new Map(data.chapters.map(c=>[c.id,c.story_id])),owners=new Map();
+      for(let ch of data.chapters)if(!stories.has(ch.story_id))errors.push(ch.id+': 유효한 story_id가 필요해.');
+      for(let story of data.stories||[])if(!data.chapters.some(c=>c.story_id===story.id))errors.push(story.id+': 수록 작품에는 구간이 하나 이상 필요해.');
+      let ended=new Set(),last=null;for(let ch of [...data.chapters].sort((a,b)=>a.order-b.order)){if(ch.story_id!==last){if(ended.has(ch.story_id))errors.push('수록 작품 구간이 교차해: '+ch.story_id);if(last)ended.add(last);last=ch.story_id;}}
+      for(let r of [...data.entities,...data.relations]){let ids=new Set(r.versions.map(v=>chapterStory.get(v.known_from.reader)));if(ids.size!==1||!stories.has([...ids][0]))errors.push(r.id+': 한 요소/관계의 버전은 같은 수록 작품 안에 있어야 해.');owners.set(r.id,[...ids][0]);}
+      const same=(id,owner,context)=>{if(owners.has(id)&&owners.get(id)!==owner)errors.push(context+': 독립 작품 사이의 참조를 연결할 수 없어: '+id);};
+      for(let ch of data.chapters)for(let id of ch.pov_ids)same(id,ch.story_id,'chapters.pov_ids');
+      for(let r of [...data.entities,...data.relations]){let owner=owners.get(r.id);if(r.from){same(r.from,owner,r.id);same(r.to,owner,r.id);}for(let v of r.versions){for(let [viewer,ch] of Object.entries(v.known_from)){if(chapterStory.get(ch)!==owner)errors.push(r.id+': known_from은 같은 수록 작품의 구간만 참조해.');if(viewer!=='reader')same(viewer,owner,r.id+'.known_from');}for(let e of v.evidence)if(chapterStory.get(e.chapter)!==owner)errors.push(r.id+': 근거는 같은 수록 작품 안에 있어야 해.');if(v.attribution){for(let id of [...v.attribution.candidates,v.attribution.reported_by,v.attribution.narrator_id].filter(Boolean))same(id,owner,r.id+'.attribution');}for(let id of v.story_time?.after||[])same(id,owner,r.id+'.after');}}
+    }
     if(errors.length)return {errors:[...new Set(errors)],warnings:[...new Set(warnings)]};
     for(let ch of data.chapters){
       let cut=ch.order,view=project(data,cut,'reader'),by=new Map(view.entities.map(e=>[e.id,e]));
@@ -61,9 +76,9 @@ const Fiction40=(()=>{
     return {errors:[...new Set(errors)],warnings:[...new Set(warnings)]};
   }
   function project(data,cutoff,perspective='reader'){
-    const orders=chapters(data),entities=data.entities.flatMap(e=>{let v=active(e,cutoff,perspective,orders);return v?[{id:e.id,type:e.type,version:v}]:[];}),visible=new Set(entities.map(e=>e.id));
+    const orders=new Map(scopedChapters(data,cutoff).map(ch=>[ch.id,ch.order])),entities=data.entities.flatMap(e=>{let v=active(e,cutoff,perspective,orders);return v?[{id:e.id,type:e.type,version:v}]:[];}),visible=new Set(entities.map(e=>e.id));
     const relations=data.relations.flatMap(e=>{let v=active(e,cutoff,perspective,orders);return v?[{id:e.id,from:e.from,to:e.to,kind:e.kind,version:v}]:[];});
-    return {entities,relations,perspective,cutoff,orders,visible};
+    return {entities,relations,perspective,cutoff,orders,visible,story_id:storyAt(data,cutoff)};
   }
   function safeView(data,cutoff,perspective='reader'){let v=project(data,cutoff,perspective);v.relations=v.relations.filter(e=>v.visible.has(e.from)&&v.visible.has(e.to));return v;}
   function timeline(data,cutoff,perspective='reader'){
@@ -73,7 +88,7 @@ const Fiction40=(()=>{
     return out;
   }
   function changes(data,cutoff,perspective='reader'){
-    let previous=Math.max(0,...data.chapters.filter(c=>c.order<cutoff).map(c=>c.order)),before=safeView(data,previous,perspective),after=safeView(data,cutoff,perspective),old=new Map([...before.entities,...before.relations].map(row=>[row.id,row]));
+    let previous=Math.max(0,...scopedChapters(data,cutoff).filter(c=>c.order<cutoff).map(c=>c.order)),before=safeView(data,previous,perspective),after=safeView(data,cutoff,perspective),old=new Map([...before.entities,...before.relations].map(row=>[row.id,row]));
     return new Set([...after.entities,...after.relations].filter(row=>!old.has(row.id)||JSON.stringify(old.get(row.id).version)!==JSON.stringify(row.version)).map(row=>row.id));
   }
   const labels={person:'인물',event:'사건',place:'장소',object:'사물·단서',statement:'진술',theme:'주제·내면',question:'의문·가설',presented:'사실로 제시',claimed:'진술·주장',inferred:'추정',interpreted:'해석',disputed:'충돌·논쟁',refuted:'반박됨',uncertain:'미확정',explicit:'명시된 시간순',estimated:'추정',unknown:'순서 미상'};
@@ -84,6 +99,6 @@ const Fiction40=(()=>{
       return [i+1,t.label,v.label,v.description,names('person'),names('place'),labels[v.status],labels[t.certainty]+(t.order===null?' · 순서 미정':''),t.reason||(t.certainty==='unknown'?'본문에서 선후관계를 확인할 수 없음':'본문의 명시 순서'),chapterBy.get(v.known_from.reader)?.title||'',v.evidence.map(e=>(chapterBy.get(e.chapter)?.title||'')+' · '+e.locator+' · '+e.note).join('\n')];
     })];
   }
-  return {schema,types,statuses,kinds,labels,validate,safeView,active,chapters,timeline,timelineRows,changes};
+  return {schema,isCollection,storyAt,scopedChapters,types,statuses,kinds,labels,validate,safeView,active,chapters,timeline,timelineRows,changes};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Fiction40;
