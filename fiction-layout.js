@@ -24,10 +24,13 @@ const FictionLayout43=(()=>{
     while(pending.size){let current=null,min=Infinity;for(let id of pending)if(distances.get(id)<min){min=distances.get(id);current=id;}if(current===null)break;pending.delete(current);for(let [id,w] of adj.get(current)){let d=min+1/Math.sqrt(w);if(d<distances.get(id)){distances.set(id,d);parents.set(id,current);}}}
     let positions=new Map([[root,{x:0,y:0}]]),placed=[box({x:0,y:0})],occupied=spatial(),angles=new Map([[root,0]]),maxScore=Math.max(1,...scores.values());occupied.add(placed[0]);
     let ordered=nodes.filter(n=>n.id!==root).sort((a,b)=>distances.get(a.id)-distances.get(b.id)||scores.get(b.id)-scores.get(a.id)||a.id.localeCompare(b.id));
+    let disconnected=0;
     for(let [index,n] of ordered.entries()){
       let distance=distances.get(n.id),connected=Number.isFinite(distance),parent=parents.get(n.id),direct=adj.get(root).get(n.id)||0;
-      let radius=connected?Math.max(290,300+Math.max(0,distance-.55)*205-38*Math.log2(1+direct)):700+Math.sqrt(index+1)*115;
-      let angle=parent&&parent!==root?(angles.get(parent)||0)+(hash(n.id+'branch')-.5)*1.5:hash(root+'|'+n.id)*TAU;
+      let radius=connected?Math.max(290,300+Math.max(0,distance-.55)*205-38*Math.log2(1+direct)):480+Math.sqrt(disconnected++)*85;
+      // Golden-angle dispersion prevents similar IDs from clustering on one side.
+      // Shared-neighbor attraction still pulls a narrative branch together.
+      let angle=parent&&parent!==root?(angles.get(parent)||0)+(hash(n.id+'branch')-.5)*1.5:hash(root)*TAU+index*2.39996323+(hash(n.id)-.5)*.6;
       let best=null,bestScore=Infinity;
       for(let ring=0;ring<40;ring++){
         let r=radius+ring*87;
