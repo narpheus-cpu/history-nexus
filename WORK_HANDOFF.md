@@ -7,6 +7,8 @@
 - tests/mind-sources.mjs: 개념·관계 출처/추가 근거/레거시 ID/출처명 all 충돌/숫자 정렬/미등록/빈 파일/다른 파일 초기화/원본 불변/실제 변경 핸들러/외부 개념 이동 검사. 기존 mind-layout 빈 화면 테스트에 새 필터 접점 추가. 캐시 history-nexus-v08-33. 검사·배포·브라우저 확인 결과는 후속 기록 참조. 로컬 서버 연결은 소켓 제한, file URL은 브라우저 정책상 차단되어 로컬 화면 미검증. 최신 원격 tree를 기준으로 변경 파일만 배포하고 data/*.json blob을 보존할 것.
 - 로컬 기존47사건 회귀 fixture 기준 전체14종 Node 검사 통과(ai-help/check/date-labels/files/history-import/history-names/import/independent-imports/management/mind-layout/mind-sources/single-file/uploads/validation). 변경 소스 공백 검사 통과. 실제 공개 JSON에 대한 전수검사나 브라우저/PWA/모바일 검증은 별도이며, 공개 원본은 배포 대상에서 제외.
 
+- 기능 d39786c, Pages 작업46558892925 completed/success 확인. 최신 부모dc6ec170의 tree에서7개 파일만 갱신했고 data/database.json·mindmap.json·rulers.json의 blob SHA가 모두 동일함을 확인. HTTPS 실제 Chrome 화면에서 MIND MAP 출처 선택 목록 및 모든 출처↔출처 미등록 전환, 7개 개념/6개 관계 유지와 상세 표시를 확인했고 스크린샷으로 도구 모음/설명 위치를 확인. 공개 기본7개 개념에는 출처가 없어 이름 있는 챕터별 축소는 합성 fixture의 Node 검사로만 검증. 사용자 로컬 데이터/PAT/공개 JSON은 수정하지 않음. 실제 모바일/PWA 갱신 및 사용자의 개별 대용량 JSON 화면은 미검증.
+
 ## 이전 수정 — MIND MAP 독립형 생성 지침 개정
 - 사용자 요청: 검토한 문제를 반영한 새 생성 지침 작성. prompts/mind.txt를10개 절의 지침으로 개정하고 앱 extractionGuide에 재내장. 외부 역사 sources 참조 문구를 제거해 source/evidence 문자열 및 text/source/evidence 객체 배열로 통일. 자료·근거의 실제 위치/소속과 해석 구별, 중요도/centrality 각각1~5전체 기준, strength와 근거 확실성·경로 길이 구분, author_assessed의 생성자 평가 의미·잠정값notes, cluster100자/미분류 처리, parent_ids와 포함 방향 일치, 위치 계산의 근사성 및 부모도 연결로 쓰이는 점을 명시.
 - 같은 from/to/type 중복·대조의 역방향 중복·관계 자기 연결 금지, 근거 있는 인과/영향 피드백 허용(부모 순환과 구별), 사례·방법론의 방향과 포함/구성 차이, 장 간 개념 연결의 실제 근거 요구를 보완. 각 회차 전체 누적본·식별자/근거 보존·최소 교정·대응표·진행 위치·전권 전 잠정 평가, 구조/의미/실구동 구분 및JSON+TXT산출물을 요구. 예제/실제 데이터 미포함.
