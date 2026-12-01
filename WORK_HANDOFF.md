@@ -314,3 +314,12 @@
 - 신규 로컬 파일·중복·충돌·삭제·비활성·백업 복원·재접속·저장 실패·다중 탭. 온라인 저장 시 로컬 데이터 전송 0건, 원격 SHA 충돌 재현.
 - PC, 모바일 뷰포트, 실제 Android/iOS, GitHub Pages의 HTTPS PWA. 데이터 규모별 성능 수치 기록.
 - 현재 테스트는 실제 Chromium HTML 직접 로딩 및 모의 localStorage. localhost가 관리자 정책으로 차단되어 실제 IndexedDB/PWA/GitHub/OS 클립보드/휴대폰은 미검증. 보안 경고를 회피하지 않고 실제 대상 환경에서 검증할 것.
+
+## 2026-12-01 · FICTION radial exploration and relation overlap fix (v43)
+- User supplied an overlapping father/daughter relation screenshot and requested protagonist-centered, relationship-driven radial placement, plus optional card-centered rearrangement.
+- Added pure fiction-layout.js: root from explicit visible protagonist description, otherwise weighted person connectivity; explicit user-selected root supported. Weighted shortest paths and neighbor attraction use visible relation count, information status and distinct evidence locations as a repetition proxy. This is structural weight, not an invented literary importance score. Seeded angles/radii vary by IDs/graph; repeated clicks/pans never reshuffle the map.
+- All layout inputs are Fiction40.safeView output only; future nodes/relations never affect geometry. Rectangular collision checks reserve card space. Parallel/opposite relations receive different curved lanes. Wrapped Korean/Latin labels reserve separate rectangles avoiding cards and other labels; displaced labels have dotted leaders and fit bounds include them. Dense graph lines can still cross at ordinary graph intersections; boxes do not share a position.
+- Entity detail actions: 이 카드를 중심으로 재배열 and 주인공 중심으로. Manual root is view metadata saved with existing camera/selection; no schema/prompt/public/local source data changes. Hidden roots fall back to visible central candidates.
+- MIND MAP header search now expands its input and anchors the search button at the right edge despite the old inline 140px max-width. Presentation decorator respects routed label dimensions and multiline text.
+- Local verification: 22 Node suites passed, including new geometry suite (55 nodes/105 edges, long Korean labels, bidirectional parent/child example, empty/disconnected graphs, every safe sample chapter) and actual detail-button/root persistence/selection stability tests. A synthetic 180-card star layout plus routing completed in 277ms in Node; this is not a mobile device benchmark.
+- Deployment/browser verification pending at this checkpoint.
