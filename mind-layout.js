@@ -259,7 +259,9 @@ mindFit=function(){let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity
 // Allow zooming back out to the fitted scale for larger maps.
 mindZoom=function(f,x=ms.clientWidth/2,y=ms.clientHeight/2){let k=Math.max(.0001,Math.min(3,mindCamera.k*f));mindCamera={x:x-(x-mindCamera.x)*k/mindCamera.k,y:y-(y-mindCamera.y)*k/mindCamera.k,k};mindTransform();};
 drawMind=function(){
-  mindFullData33=readMindData34();mindData=refreshMindSources33(mindFullData33);let layoutMode=mindMode11(),key=layoutMode+':'+(layoutMode==='focus'?mindFocus11:'');
+  mindFullData33=readMindData34();mindData=refreshMindSources33(mindFullData33);
+  let initial=typeof prepareInitialFocus36==='function'?prepareInitialFocus36(mindData,'mind'):null;if(initial){mindSelected=initial.id;mindData=refreshMindSources33(mindFullData33);}
+  let layoutMode=mindMode11(),key=layoutMode+':'+(layoutMode==='focus'?mindFocus11:'');
   if(mindLayoutData34!==mindData||key!==mindCacheKey11){mindResult11=layoutMind11(mindData,{mode:layoutMode,focus:mindFocus11,overview:layoutMode==='network'});mindCacheKey11=key;mindLayoutData34=mindData;}
   mindPositions=mindResult11.positions;if(!mindData.concepts.some(c=>c.id===mindSelected))mindSelected=mindResult11.root||null;mw.replaceChildren();
   if(!mindResult11.root){T(mw,30,150,'개념 데이터 없음','');$('mindLayoutInfo11').textContent='표시할 개념 없음';$('mindVisible11').textContent='전체 0개 개념 · 0개 관계';$('mindClusterSelect11').replaceChildren(new Option('분야 선택·확대',''));mindTransform();return;}

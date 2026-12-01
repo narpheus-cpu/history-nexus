@@ -307,8 +307,8 @@ function syncFileUI09(restore=false){
   $('searchForm').classList.toggle('hidden',mode!=='history');$('mindSearchForm10').classList.toggle('hidden',mode!=='mind');
   $('timelineBtn').classList.remove('hidden');
 }
-function refreshFileView09(){refreshActive();if(mode==='mind')mindFit();else fit();}
-refreshActive=function(){refreshRulers10();syncFileUI09();originalRefresh09();if($('settingsDialog').open){renderFiles09();renderRulerManagement10();}};
+function refreshFileView09(){let focused=refreshActive();if(!focused){if(mode==='mind')mindFit();else fit();}}
+refreshActive=function(){refreshRulers10();syncFileUI09();originalRefresh09();let focused=finishInitialFocus36(mode);if($('settingsDialog').open){renderFiles09();renderRulerManagement10();}return focused;};
 function renderConceptRulers15(concept){
   let body=$('mindBody');body.querySelector('.concept-rulers15')?.remove();let matches=conceptRulers15(concept,RULERS),explicit=Array.isArray(concept.ruler_ids)&&concept.ruler_ids.length;
   if(!matches.length&&!explicit)return;
@@ -319,8 +319,9 @@ function renderConceptRulers15(concept){
   let description=[...body.querySelectorAll('h3')].find(node=>node.textContent==='개념 설명');if(description?.nextElementSibling)description.nextElementSibling.after(section);else body.append(section);
 }
 const showMindWithoutRulers15=showMind;showMind=function(id){showMindWithoutRulers15(id);let concept=mindData.concepts.find(row=>row.id===id);if(concept)renderConceptRulers15(concept);};
-switchMode=function(m){originalSwitch09(m);syncFileUI09();if($('settingsDialog').open)renderFiles09();};
+switchMode=function(m){if(m!==mode&&typeof saveCurrentView36==='function')saveCurrentView36();originalSwitch09(m);if(m==='history'&&typeof hasSeenView36==='function'&&!hasSeenView36(m)){installHistory();finishInitialFocus36(m);}syncFileUI09();if($('settingsDialog').open)renderFiles09();};
 function selectFile09(key,m=mode){
+  if(typeof saveCurrentView36==='function')saveCurrentView36();
   if(key){let entry=fileEntries09(m).find(entry=>entry.key===key);if(!entry)throw Error('파일을 찾을 수 없어.');singleRegisteredData23(entry,()=>fileContext09(entry,m),m);}
   fileView09[m]=key;managedFile10[m]=key;writeStore('nexus-file-view-v1',fileView09);syncFileUI09();scopeElement09(m).value='file';if(m===mode)refreshFileView09();
 }
