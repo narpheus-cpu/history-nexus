@@ -72722,7 +72722,7 @@
     "files": [
       {
         "id": "664c5c78-5bd6-42ff-8c0a-3f7780838fe4",
-        "name": "History_Nexus_서양사강좌_전체_교정03.json",
+        "name": "서양사 강의",
         "patch": {
           "schema_version": 1,
           "sources": [
@@ -145446,5 +145446,5 @@
       }
     ]
   },
-  "revision": "2026-12-01T03:18:25.994Z"
+  "revision": "2026-12-01T03:21:19.899Z"
 }
